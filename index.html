@@ -491,13 +491,19 @@
 
     // ========= CATÁLOGOS (FÁCIL DE EDITAR) =========
     const COMPANY_CATALOG = [
-      { id:"hotdog", name:"Carrinho de Hot Dog", desc:"Baratinho e constante.", buyCost: 500, baseProfit: 120, maintenance: 20, employeeSlots: 1, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
-      { id:"food",   name:"FoodTruck",          desc:"Comida Boa.",            buyCost: 1500, baseProfit: 520, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
-      { id:"salon",  name:"Salão de Beleza",    desc:"Boa margem todo mês.",   buyCost: 3500, baseProfit: 650, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 160, employeeProfitBonus: 180 },
-      { id:"garage", name:"Oficina Mecânica",   desc:"Conserto + manutenção.", buyCost: 12000, baseProfit: 2100, maintenance: 480, employeeSlots: 3, employeeMonthlyCost: 420, employeeProfitBonus: 520 },
-      { id:"market", name:"Mercadinho",         desc:"Giro alto, lucro médio.", buyCost: 45000, baseProfit: 7800, maintenance: 1700, employeeSlots: 6, employeeMonthlyCost: 950, employeeProfitBonus: 1100 },
-      { id:"farm",   name:"Fazenda",            desc:"Fazenda",                buyCost: 1450000, baseProfit: 17800, maintenance: 3700, employeeSlots: 16, employeeMonthlyCost: 1950, employeeProfitBonus: 11100 }
-    ];
+  { id:"hotdog",      name:"Carrinho de Hot Dog",    desc:"Baratinho e constante.",              buyCost: 12000,     baseProfit: 2800,     maintenance: 900,      employeeSlots: 1,  employeeMonthlyCost: 1900, employeeProfitBonus: 1300 },
+  { id:"food",        name:"FoodTruck",              desc:"Comida Boa.",                          buyCost: 180000,    baseProfit: 18000,    maintenance: 7500,     employeeSlots: 3,  employeeMonthlyCost: 2400, employeeProfitBonus: 4200 },
+  { id:"salon",       name:"Salão de Beleza",        desc:"Boa margem todo mês.",                 buyCost: 65000,     baseProfit: 9000,     maintenance: 4500,     employeeSlots: 3,  employeeMonthlyCost: 2300, employeeProfitBonus: 3500 },
+  { id:"garage",      name:"Oficina Mecânica",       desc:"Conserto + manutenção.",               buyCost: 220000,    baseProfit: 26000,    maintenance: 12000,    employeeSlots: 4,  employeeMonthlyCost: 3200, employeeProfitBonus: 6500 },
+  { id:"market",      name:"Mercadinho",             desc:"Giro alto, lucro médio.",              buyCost: 380000,    baseProfit: 22000,    maintenance: 16000,    employeeSlots: 6,  employeeMonthlyCost: 2400, employeeProfitBonus: 4800 },
+  { id:"restaurant",  name:"Restaurante Médio",      desc:"Estrutura completa e boa clientela.",  buyCost: 850000,    baseProfit: 75000,    maintenance: 42000,    employeeSlots: 12, employeeMonthlyCost: 2500, employeeProfitBonus: 6500 },
+  { id:"farm",        name:"Fazenda",                desc:"Produção agrícola.",                   buyCost: 3500000,   baseProfit: 65000,    maintenance: 28000,    employeeSlots: 10, employeeMonthlyCost: 2600, employeeProfitBonus: 9000 },
+  { id:"gasstation",  name:"Posto de Combustível",   desc:"Alto giro e grande estrutura.",        buyCost: 4500000,   baseProfit: 180000,   maintenance: 95000,    employeeSlots: 15, employeeMonthlyCost: 2400, employeeProfitBonus: 12000 },
+  { id:"construction",name:"Construtora Regional",   desc:"Obras e contratos.",                   buyCost: 12000000,  baseProfit: 420000,   maintenance: 210000,   employeeSlots: 25, employeeMonthlyCost: 3500, employeeProfitBonus: 22000 },
+  { id:"factory",     name:"Fábrica de Alimentos",   desc:"Produção em escala industrial.",       buyCost: 28000000,  baseProfit: 950000,   maintenance: 480000,   employeeSlots: 40, employeeMonthlyCost: 3000, employeeProfitBonus: 35000 },
+  { id:"mall",        name:"Shopping Center",        desc:"Aluguéis e grande fluxo diário.",      buyCost: 120000000, baseProfit: 4500000,  maintenance: 2200000,  employeeSlots: 60, employeeMonthlyCost: 3200, employeeProfitBonus: 90000 },
+  { id:"bank",        name:"Banco Regional",         desc:"Serviços financeiros e crédito.",      buyCost: 350000000, baseProfit: 12000000, maintenance: 6000000,  employeeSlots: 80, employeeMonthlyCost: 5000, employeeProfitBonus: 150000 }
+];
 
     const SHOP_CATALOG = [
       {
@@ -1776,3 +1782,4 @@
   </script>
 </body>
 </html>
+
