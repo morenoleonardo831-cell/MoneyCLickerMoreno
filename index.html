@@ -1,0 +1,1882 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#7c3aed" />
+  <title>Money Clicker 💸</title>
+
+  <style>
+    :root{
+      --bg1:#0b1020; --bg2:#121a33;
+      --stroke: rgba(255,255,255,.14);
+      --text:#f6f7ff; --muted:#c5c9ff;
+      --good:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+      --p1:#7c3aed; --p2:#06b6d4; --p3:#fb7185;
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+
+    /* ✅ FIX SCROLL (principal correção) */
+    html,body{
+      min-height:100%;
+      height:auto;
+      overflow-y:auto;
+      overscroll-behavior-y:auto;
+    }
+
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(124,58,237,.35), transparent 55%),
+        radial-gradient(900px 700px at 90% 20%, rgba(6,182,212,.30), transparent 55%),
+        radial-gradient(1000px 800px at 60% 90%, rgba(251,113,133,.22), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display:flex;
+      justify-content:center;
+      align-items:flex-start; /* ✅ evita esticar e travar altura */
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    }
+
+    .diag{
+      position:fixed; left:12px; top:12px; z-index:60;
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size:12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .app{
+      width:min(1180px,100%);
+      display:grid;
+      gap:14px;
+      grid-template-columns: 1.25fr .75fr;
+      align-items:start; /* ✅ evita esticar cards */
+    }
+    @media (max-width: 980px){ .app{ grid-template-columns:1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .header{
+      padding:14px 16px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      border-bottom:1px solid var(--stroke);
+      background: linear-gradient(90deg, rgba(124,58,237,.22), rgba(6,182,212,.10));
+    }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.3px; }
+    .badge{
+      font-size:12px; color:rgba(255,255,255,.92);
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.16);
+      padding:4px 10px; border-radius:999px; white-space:nowrap;
+    }
+    .content{ padding:14px 16px; }
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding: 12px 16px;
+      border-bottom:1px solid var(--stroke);
+      background: rgba(0,0,0,.12);
+    }
+    .tab{
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      padding:8px 12px;
+      border-radius: 999px;
+      font-weight:900;
+      font-size:13px;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab.active{
+      background: linear-gradient(135deg, rgba(124,58,237,.42), rgba(6,182,212,.22));
+      border-color: rgba(255,255,255,.24);
+    }
+
+    .grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; }
+    @media (max-width: 560px){ .grid{ grid-template-columns:1fr; } }
+    .stat{
+      background: rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding:12px;
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .k{ font-size:12px; color:var(--muted); }
+    .v{ font-size:18px; font-weight:900; }
+    .v.small{ font-size:15px; }
+
+    .btn{
+      appearance:none; border:0;
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-weight:900; font-size:16px;
+      color:#fff; cursor:pointer;
+      background: linear-gradient(135deg, var(--p1), var(--p2));
+      box-shadow: 0 16px 40px rgba(0,0,0,.35);
+      transform: translateY(0);
+      transition: transform .06s ease, opacity .2s ease;
+      user-select:none; -webkit-tap-highlight-color: transparent;
+      width:100%;
+    }
+    .btn:active{ transform: translateY(1px) scale(.995); }
+    .btn.secondary{
+      background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .btn.good{ background: linear-gradient(135deg, #22c55e, #06b6d4); }
+    .btn.bad{ background: linear-gradient(135deg, #ef4444, #f59e0b); }
+    .btn.small{ padding:10px 12px; font-size:14px; border-radius:14px; }
+    .btn.tiny{ padding:8px 10px; font-size:12px; border-radius:12px; }
+    .btn:disabled{ opacity:.55; cursor:not-allowed; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .row > *{ flex:1; min-width:150px; }
+    .note{ margin-top:10px; font-size:12px; color: rgba(255,255,255,.78); line-height:1.35; }
+    .field{
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    label{ display:block; font-size:12px; color: var(--muted); margin-bottom:6px; }
+    input{
+      width:100%;
+      border:0; outline:none;
+      background: transparent;
+      color: var(--text);
+      font-weight:900; font-size:16px;
+    }
+    input::placeholder{ color: rgba(255,255,255,.35); }
+
+    .list{ display:grid; gap:10px; }
+    .itemCard{
+      background: rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 16px;
+      padding: 12px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .itemCard .left{ min-width: 0; }
+    .itemCard .name{ font-weight:900; font-size:16px; }
+    .itemCard .desc{ color: rgba(255,255,255,.78); font-size:12px; margin-top:4px; }
+    .pillRow{ margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+    .pill{
+      display:inline-block;
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      white-space:nowrap;
+    }
+    .pill.good{ border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
+    .pill.warn{ border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.12); }
+    .pill.bad{ border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.12); }
+
+    .log{
+      max-height: 260px; overflow:auto;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding: 10px;
+      line-height:1.35;
+      font-size:12px;
+    }
+    .log .item{ padding:8px 6px; border-bottom:1px dashed rgba(255,255,255,.10); }
+    .log .item:last-child{ border-bottom:0; }
+    .tag{
+      display:inline-block; font-size:11px;
+      padding:2px 8px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      margin-right:6px; white-space:nowrap;
+    }
+    .tag.good{ border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
+    .tag.bad{ border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.12); }
+    .tag.warn{ border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.12); }
+
+    .overlay{
+      position:fixed; inset:0;
+      display:none;
+      align-items:center; justify-content:center;
+      padding:16px;
+      background: rgba(0,0,0,.68);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+    }
+    .overlay.show{ display:flex; }
+    .modal{
+      width:min(620px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.07));
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    .modal h3{ margin: 4px 0 8px; }
+    .muted{ color: rgba(255,255,255,.72); font-size:13px; }
+
+    canvas{ width:100%; height:160px; display:block; border-radius:14px; background: rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.12); }
+  </style>
+</head>
+
+<body>
+  <div class="diag" id="diag">⏳ Iniciando...</div>
+
+  <div class="app">
+    <!-- PRINCIPAL -->
+    <section class="card">
+      <div class="header">
+        <div class="brand">
+          <span style="font-size:20px;">💸</span>
+          <span>Money Clicker</span>
+          <span class="badge" id="badgeMonth">Mês 1</span>
+          <span class="badge" id="badgeEvent">🎲 Evento: —</span>
+        </div>
+        <div class="badge" id="badgeClock">⏱️ 01:00</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="tab-game">🎮 Jogo</button>
+        <button class="tab" data-tab="tab-upgrades">🛒 Upgrades</button>
+        <button class="tab" data-tab="tab-invest">📈 Invest</button>
+        <button class="tab" data-tab="tab-companies">🏢 Empresas</button>
+        <button class="tab" data-tab="tab-staff">👥 Equipe</button>
+        <button class="tab" data-tab="tab-missions">🎯 Missões</button>
+        <button class="tab" data-tab="tab-stats">🏆 Stats</button>
+        <button class="tab" data-tab="tab-log">🧾 Log</button>
+      </div>
+
+      <div class="content">
+        <!-- TAB: JOGO -->
+        <div class="tabPane" id="tab-game">
+          <div class="grid">
+            <div class="stat"><div class="k">Saldo em Conta</div><div class="v" id="uiCash">R$ 0,00</div></div>
+            <div class="stat"><div class="k">Investido (1%/mês)</div><div class="v" id="uiInvested">R$ 0,00</div></div>
+
+            <div class="stat"><div class="k">R$ por Clique (efetivo)</div><div class="v" id="uiPerClickEff">R$ 1,00</div></div>
+            <div class="stat"><div class="k">Auto-click (por segundo)</div><div class="v" id="uiAutoCps">0/s</div></div>
+
+            <div class="stat"><div class="k">Prestígio</div><div class="v" id="uiPrestige">0 (x1.00)</div></div>
+            <div class="stat"><div class="k">Patrimônio (cash + invest + empresas)</div><div class="v" id="uiNetWorth">R$ 0,00</div></div>
+
+            <div class="stat"><div class="k">Total ganho (acumulado)</div><div class="v" id="uiTotalEarned">R$ 0,00</div></div>
+            <div class="stat"><div class="k">Total pago em imposto</div><div class="v" id="uiTotalTaxPaid">R$ 0,00</div></div>
+          </div>
+
+          <div style="height:12px;"></div>
+          <button class="btn" id="btnClick">CLICAR PARA GANHAR 💰</button>
+
+          <div style="height:10px;"></div>
+          <div class="row">
+            <button class="btn good small" id="btnPrestige">✨ Prestígio</button>
+            <button class="btn secondary small" id="btnSave">💾 Salvar</button>
+            <button class="btn secondary small" id="btnReset">🧨 Resetar</button>
+          </div>
+
+          <div class="note" id="notePrestige">
+            <b>1 mês = 1 minuto</b>. No fim do mês: pagar imposto ou tentar sonegar.
+            Se for pego: <b>preso 1 min</b> + <b>multa 40% do saldo</b>.
+          </div>
+
+          <div style="height:12px;"></div>
+          <div class="stat">
+            <div class="k">Evolução do Patrimônio (últimos meses)</div>
+            <canvas id="chart" width="900" height="240"></canvas>
+          </div>
+        </div>
+
+        <!-- TAB: UPGRADES (SHOP) -->
+        <div class="tabPane" id="tab-upgrades" style="display:none;">
+          <div class="note" style="margin-top:0;">
+            Aqui é a loja de upgrades (clique, auto-click, empresas, imposto e “seguro fiscal”).
+          </div>
+          <div style="height:10px;"></div>
+          <div class="list" id="uiShop"></div>
+        </div>
+
+        <!-- TAB: INVEST -->
+        <div class="tabPane" id="tab-invest" style="display:none;">
+          <div class="field">
+            <label>Depositar (R$)</label>
+            <input id="inDeposit" inputmode="decimal" placeholder="Ex: 500" />
+          </div>
+          <div style="height:10px;"></div>
+          <div class="field">
+            <label>Resgatar (R$)</label>
+            <input id="inWithdraw" inputmode="decimal" placeholder="Ex: 200" />
+          </div>
+          <div style="height:10px;"></div>
+          <div class="row">
+            <button class="btn good small" id="btnDeposit">➕ Depositar</button>
+            <button class="btn secondary small" id="btnWithdraw">➖ Resgatar</button>
+          </div>
+          <div class="note">
+            Juros de <b>1% ao mês</b> no fechamento do mês.
+          </div>
+        </div>
+
+        <!-- TAB: EMPRESAS -->
+        <div class="tabPane" id="tab-companies" style="display:none;">
+          <div class="note" style="margin-top:0;">
+            Para adicionar empresas novas: edite <b>COMPANY_CATALOG</b> (bem simples).
+          </div>
+          <div style="height:10px;"></div>
+          <div class="list" id="uiCompanies"></div>
+        </div>
+
+        <!-- TAB: EQUIPE -->
+        <div class="tabPane" id="tab-staff" style="display:none;">
+          <div class="note" style="margin-top:0;">
+            Contrate equipe pra dar bônus: <b>contador</b>, <b>advogado</b>, <b>gerente</b>.
+          </div>
+          <div style="height:10px;"></div>
+          <div class="list" id="uiStaff"></div>
+        </div>
+
+        <!-- TAB: MISSÕES -->
+        <div class="tabPane" id="tab-missions" style="display:none;">
+          <div class="note" style="margin-top:0;">
+            Missões resetam com o tempo: “diárias” = todo mês, “semanais” = a cada 7 meses.
+          </div>
+          <div style="height:10px;"></div>
+          <div class="list" id="uiMissions"></div>
+        </div>
+
+        <!-- TAB: STATS/RECORDES -->
+        <div class="tabPane" id="tab-stats" style="display:none;">
+          <div class="grid">
+            <div class="stat"><div class="k">Maior Saldo já atingido</div><div class="v" id="uiRecMaxCash">R$ 0,00</div></div>
+            <div class="stat"><div class="k">Maior Patrimônio já atingido</div><div class="v" id="uiRecMaxWorth">R$ 0,00</div></div>
+            <div class="stat"><div class="k">Maior Clique base</div><div class="v" id="uiRecMaxClick">R$ 0,00</div></div>
+            <div class="stat"><div class="k">Maior sequência pagando imposto</div><div class="v" id="uiRecTaxStreak">0 meses</div></div>
+            <div class="stat"><div class="k">Meses sem ser preso (atual)</div><div class="v" id="uiRecNoJailNow">0</div></div>
+            <div class="stat"><div class="k">Meses sem ser preso (recorde)</div><div class="v" id="uiRecNoJailBest">0</div></div>
+          </div>
+          <div class="note">
+            Tudo é <b>offline</b> e fica salvo no navegador.
+          </div>
+        </div>
+
+        <!-- TAB: LOG -->
+        <div class="tabPane" id="tab-log" style="display:none;">
+          <div class="row" style="margin-bottom:10px;">
+            <button class="btn secondary small" id="btnClearLog">🧹 Limpar Log</button>
+          </div>
+          <div class="log" id="uiLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LATERAL (STATUS) -->
+    <section class="card">
+      <div class="header">
+        <div class="brand"><span style="font-size:18px;">📊</span><span>Status</span></div>
+        <span class="badge" id="badgeJail">✅ Livre</span>
+      </div>
+
+      <div class="content">
+        <div class="grid">
+          <div class="stat"><div class="k">Empresas Compradas</div><div class="v" id="uiCompanyCount">0</div></div>
+          <div class="stat"><div class="k">Líquido/mês (Empresas)</div><div class="v" id="uiCompanyNet">R$ 0,00</div></div>
+          <div class="stat"><div class="k">Imposto efetivo (agora)</div><div class="v small" id="uiTaxRateNow">15%</div></div>
+          <div class="stat"><div class="k">Chance de ser pego (agora)</div><div class="v small" id="uiCatchNow">30%</div></div>
+        </div>
+
+        <div style="height:12px;"></div>
+        <div class="note" id="uiEventDesc">Evento do mês aparece aqui.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL IMPOSTO -->
+  <div class="overlay" id="taxOverlay" aria-hidden="true">
+    <div class="modal">
+      <div class="badge" style="margin-bottom:8px;" id="taxMonthTitle">Imposto do Mês</div>
+      <h3>Imposto de Renda</h3>
+      <p class="muted" id="taxInfo"></p>
+
+      <div class="row">
+        <button class="btn good" id="btnPayTax">✅ Pagar imposto</button>
+        <button class="btn bad" id="btnEvade">🕵️ Tentar sonegar</button>
+      </div>
+
+      <div class="note" style="margin-top:10px;">
+        Imposto é calculado sobre <b>ganho do mês</b> (cliques + juros + líquido das empresas).
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRISÃO -->
+  <div class="overlay" id="jailOverlay" aria-hidden="true">
+    <div class="modal">
+      <div class="badge" style="margin-bottom:8px;">🚔 Você foi pego!</div>
+      <h3>Preso por 1 minuto</h3>
+      <p class="muted" id="jailInfo">Aguarde…</p>
+      <button class="btn secondary" id="btnJailOk" disabled>⏳ Aguardando...</button>
+    </div>
+  </div>
+
+  <!-- MODAL PRESTÍGIO -->
+  <div class="overlay" id="prestigeOverlay" aria-hidden="true">
+    <div class="modal">
+      <div class="badge" style="margin-bottom:8px;">✨ Prestígio</div>
+      <h3>Recomeçar para ficar mais forte</h3>
+      <p class="muted" id="prestigeInfo"></p>
+      <div class="row">
+        <button class="btn good" id="btnPrestigeConfirm">✨ Confirmar Prestígio</button>
+        <button class="btn secondary" id="btnPrestigeCancel">Cancelar</button>
+      </div>
+      <div class="note">
+        Prestígio mantém seus <b>multiplicadores</b>, recordes e estatísticas.
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    "use strict";
+
+    // ========= DIAG =========
+    const diag = (msg) => { const el = document.getElementById("diag"); if(el) el.textContent = msg; };
+    window.addEventListener("error", (e) => { diag("❌ ERRO JS: " + (e.message || "desconhecido")); });
+    window.addEventListener("unhandledrejection", (e) => { diag("❌ PROMISE: " + (e.reason?.message || String(e.reason))); });
+
+    // ========= CONFIG =========
+    const CONFIG = {
+      SAVE_KEY: "money_clicker_full_v1",
+      TICK_MS: 200,
+      MONTH_SECONDS: 60,
+
+      // Imposto/sonegação base (pode ser modificado por upgrades/equipe/eventos)
+      TAX_RATE_BASE: 0.15,
+      EVADE_CATCH_BASE: 0.30,
+      JAIL_SECONDS: 60,
+      FINE_RATE_ON_CASH: 0.40,
+
+      // Investimento
+      INVEST_MONTHLY_RATE: 0.01,
+
+      // Clique base (sem prestígio)
+      CLICK_START: 1,
+      CLICK_MAX_BASE: 5000,          // teto do "clique base"
+      CLICK_UP_BASE_COST: 120,
+      CLICK_UP_COST_GROWTH: 1.45,
+      CLICK_UP_MULT: 1.25,
+
+      // Prestígio
+      PRESTIGE_START_TARGET: 1_000_000,   // primeiro prestígio
+      PRESTIGE_TARGET_GROWTH: 2.0,        // objetivo dobra a cada prestígio
+      PRESTIGE_MULT_PER_LEVEL: 0.20,      // +20% por prestígio
+      PRESTIGE_KEEP_STATS: true,
+
+      // Valor estimado de empresa (para patrimônio)
+      COMPANY_VALUE_MULT: 0.75,
+
+      // Auto-save
+      AUTOSAVE_SECONDS: 20
+    };
+
+    // ========= CATÁLOGOS (FÁCIL DE EDITAR) =========
+    const COMPANY_CATALOG = [
+  { id:"hotdog", name:"Carrinho de Hot Dog", desc:"Baratinho e constante.", buyCost: 500, baseProfit: 120, maintenance: 20, employeeSlots: 1, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
+
+  { id:"Food", name:"FoodTruck", desc:"Comida Boa.", buyCost: 1500, baseProfit: 520, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
+
+  { id:"salon", name:"Salão de Beleza", desc:"Boa margem todo mês.", buyCost: 3500, baseProfit: 650, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 160, employeeProfitBonus: 180 },
+
+  { id:"garage", name:"Oficina Mecânica", desc:"Conserto + manutenção.", buyCost: 12000, baseProfit: 2100, maintenance: 480, employeeSlots: 3, employeeMonthlyCost: 420, employeeProfitBonus: 520 },
+
+  { id:"market", name:"Mercadinho", desc:"Giro alto, lucro médio.", buyCost: 45000, baseProfit: 7800, maintenance: 1700, employeeSlots: 6, employeeMonthlyCost: 950, employeeProfitBonus: 1100 },
+
+  { id:"Farm", name:"Fazenda", desc:"Fazenda", buyCost: 1450000, baseProfit: 17800, maintenance: 3700, employeeSlots: 16, employeeMonthlyCost: 1950, employeeProfitBonus: 11100 }
+];
+
+
+    // Loja de upgrades (dá pra adicionar novos itens aqui)
+    // level: quantos comprou
+    const SHOP_CATALOG = [
+      {
+        id:"clickUpgrade",
+        name:"⚡ Upgrade de Clique",
+        desc:"Aumenta seu clique base (teto base R$ 5.000).",
+        getLevel: s => s.upg.clickLevel,
+        canBuy: s => s.perClickBase < CONFIG.CLICK_MAX_BASE,
+        cost: s => Math.round(CONFIG.CLICK_UP_BASE_COST * Math.pow(CONFIG.CLICK_UP_COST_GROWTH, (s.upg.clickLevel - 1))),
+        apply: s => {
+          const before = s.perClickBase;
+          const after = nextClickValueBase(before);
+          s.cash -= SHOP.getCost("clickUpgrade", s);
+          s.perClickBase = after;
+          s.upg.clickLevel += 1;
+          Log.add(`⚡ Clique base: ${Util.money(before)} → ${Util.money(after)}.`, "good");
+          Stats.bumpRecordMaxClickBase(s);
+        }
+      },
+      {
+        id:"autoClick",
+        name:"🤖 Auto-click",
+        desc:"Gera cliques por segundo automaticamente.",
+        getLevel: s => s.upg.autoClickLevel,
+        canBuy: s => true,
+        cost: s => Math.round(250 * Math.pow(1.55, s.upg.autoClickLevel)),
+        apply: s => {
+          s.cash -= SHOP.getCost("autoClick", s);
+          s.upg.autoClickLevel += 1;
+          Log.add(`🤖 Auto-click +1 nível.`, "good");
+        }
+      },
+      {
+        id:"companyBoost",
+        name:"🏢 Bônus Empresas",
+        desc:"+5% no lucro bruto das empresas por nível.",
+        getLevel: s => s.upg.companyBoostLevel,
+        canBuy: s => true,
+        cost: s => Math.round(900 * Math.pow(1.6, s.upg.companyBoostLevel)),
+        apply: s => {
+          s.cash -= SHOP.getCost("companyBoost", s);
+          s.upg.companyBoostLevel += 1;
+          Log.add(`🏢 Bônus de empresas +1 nível.`, "good");
+        }
+      },
+      {
+        id:"taxRelief",
+        name:"🧾 Redução de Imposto",
+        desc:"-1% (absoluto) na taxa de imposto por nível (mínimo 5%).",
+        getLevel: s => s.upg.taxReliefLevel,
+        canBuy: s => (Rules.taxRate(s) > 0.05),
+        cost: s => Math.round(1200 * Math.pow(1.75, s.upg.taxReliefLevel)),
+        apply: s => {
+          s.cash -= SHOP.getCost("taxRelief", s);
+          s.upg.taxReliefLevel += 1;
+          Log.add(`🧾 Redução de imposto +1 nível.`, "good");
+        }
+      },
+      {
+        id:"fiscalShield",
+        name:"🛡️ Seguro Anti-Fiscal",
+        desc:"-3% (absoluto) na chance de ser pego por nível (mínimo 5%).",
+        getLevel: s => s.upg.fiscalShieldLevel,
+        canBuy: s => (Rules.catchChance(s) > 0.05),
+        cost: s => Math.round(1500 * Math.pow(1.7, s.upg.fiscalShieldLevel)),
+        apply: s => {
+          s.cash -= SHOP.getCost("fiscalShield", s);
+          s.upg.fiscalShieldLevel += 1;
+          Log.add(`🛡️ Seguro anti-fiscal +1 nível.`, "good");
+        }
+      }
+    ];
+
+    // Equipe (contrata e paga mensalidade; pode vender/desligar a qualquer momento)
+    const STAFF_CATALOG = [
+      {
+        id:"contador",
+        name:"📒 Contador",
+        desc:"-2% imposto e -3% chance de ser pego.",
+        monthlyCost: 180,
+        onCalc: (mods) => { mods.taxRate -= 0.02; mods.catchChance -= 0.03; }
+      },
+      {
+        id:"advogado",
+        name:"⚖️ Advogado",
+        desc:"-50% tempo preso e -10% na multa.",
+        monthlyCost: 260,
+        onCalc: (mods) => { mods.jailMult *= 0.5; mods.fineMult *= 0.9; }
+      },
+      {
+        id:"gerente",
+        name:"🧠 Gerente",
+        desc:"+10% lucro das empresas.",
+        monthlyCost: 220,
+        onCalc: (mods) => { mods.companyProfitMult *= 1.10; }
+      }
+    ];
+
+    // Eventos mensais (um por mês)
+    const EVENT_CATALOG = [
+      {
+        id:"boom",
+        name:"📈 Boom de Vendas",
+        desc:"+20% lucro das empresas este mês.",
+        applyMonth: (mods) => { mods.companyProfitMult *= 1.20; }
+      },
+      {
+        id:"recession",
+        name:"📉 Recessão",
+        desc:"-15% lucro das empresas este mês.",
+        applyMonth: (mods) => { mods.companyProfitMult *= 0.85; }
+      },
+      {
+        id:"fiscStrong",
+        name:"🚨 Fiscalização Forte",
+        desc:"+15% chance de ser pego este mês.",
+        applyMonth: (mods) => { mods.catchChance += 0.15; }
+      },
+      {
+        id:"taxBreak",
+        name:"🎁 Alívio Fiscal",
+        desc:"-3% imposto este mês.",
+        applyMonth: (mods) => { mods.taxRate -= 0.03; }
+      },
+      {
+        id:"clickFrenzy",
+        name:"⚡ Frenesi de Cliques",
+        desc:"+30% no clique efetivo este mês.",
+        applyMonth: (mods) => { mods.clickMult *= 1.30; }
+      }
+    ];
+
+    // Missões (fácil de adicionar)
+    // type: "monthly" reseta todo mês; "weekly" reseta a cada 7 meses
+    const MISSION_CATALOG = [
+      {
+        id:"m_clicks",
+        type:"monthly",
+        name:"👆 Cliqueiro",
+        desc:"Faça 250 cliques no mês.",
+        goal: 250,
+        progress: s => s.mission.monthClicks,
+        reward: { cash: 1200 },
+      },
+      {
+        id:"m_tax",
+        type:"monthly",
+        name:"🧾 Cidadão",
+        desc:"Pague o imposto (não sonegue) este mês.",
+        goal: 1,
+        progress: s => (s.mission.paidTaxThisMonth ? 1 : 0),
+        reward: { cash: 900 },
+      },
+      {
+        id:"w_company",
+        type:"weekly",
+        name:"🏢 Expansão",
+        desc:"Compre 1 empresa em até 7 meses.",
+        goal: 1,
+        progress: s => s.mission.weekCompaniesBought,
+        reward: { cash: 6000 },
+      },
+      {
+        id:"w_nojail",
+        type:"weekly",
+        name:"😇 Sem cadeia",
+        desc:"Passe 7 meses sem ser preso.",
+        goal: 7,
+        progress: s => s.mission.weekNoJailMonths,
+        reward: { cash: 8000 },
+      }
+    ];
+
+    // ========= UTIL / STORAGE =========
+    const Util = {
+      now: () => Date.now(),
+      pad2: (n) => String(n).padStart(2,"0"),
+      money: (n) => Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),
+      pct: (x) => (Math.round(x*1000)/10).toFixed(1) + "%",
+      clamp: (n,min,max) => Math.max(min, Math.min(max,n)),
+      parseMoney: (str) => {
+        if(!str) return 0;
+        const cleaned = String(str).trim().replace(/\./g,"").replace(",",".");
+        const v = Number(cleaned);
+        return Number.isFinite(v) ? Math.max(0,v) : 0;
+      },
+      esc: (str) => String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])),
+      randPick: (arr) => arr[Math.floor(Math.random()*arr.length)]
+    };
+
+    const Storage = {
+      save(state){ try{ localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(state)); return true; }catch(e){ return false; } },
+      load(){ try{ const raw = localStorage.getItem(CONFIG.SAVE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } },
+      clear(){ try{ localStorage.removeItem(CONFIG.SAVE_KEY); }catch(e){} }
+    };
+
+    // ========= REGRAS =========
+    const Rules = {
+      prestigeMult(s){
+        return 1 + (s.prestigeLevel * CONFIG.PRESTIGE_MULT_PER_LEVEL);
+      },
+      monthMods(s){
+        const mods = {
+          taxRate: CONFIG.TAX_RATE_BASE,
+          catchChance: CONFIG.EVADE_CATCH_BASE,
+          clickMult: 1.0,
+          companyProfitMult: 1.0,
+          jailMult: 1.0,
+          fineMult: 1.0,
+          autoClickMult: 1.0
+        };
+
+        mods.companyProfitMult *= (1 + 0.05 * s.upg.companyBoostLevel);
+        mods.taxRate -= (0.01 * s.upg.taxReliefLevel);
+        mods.catchChance -= (0.03 * s.upg.fiscalShieldLevel);
+
+        for(const sid of Object.keys(s.staffOwned)){
+          const item = STAFF_CATALOG.find(x => x.id === sid);
+          if(item && s.staffOwned[sid]) item.onCalc(mods);
+        }
+
+        const ev = EVENT_CATALOG.find(x => x.id === s.currentEventId);
+        if(ev) ev.applyMonth(mods);
+
+        const p = Rules.prestigeMult(s);
+        mods.clickMult *= p;
+        mods.companyProfitMult *= p;
+        mods.autoClickMult *= p;
+
+        mods.taxRate = Util.clamp(mods.taxRate, 0.05, 0.60);
+        mods.catchChance = Util.clamp(mods.catchChance, 0.05, 0.95);
+        return mods;
+      },
+      taxRate(s){ return Rules.monthMods(s).taxRate; },
+      catchChance(s){ return Rules.monthMods(s).catchChance; },
+      jailSeconds(s){
+        const mods = Rules.monthMods(s);
+        return Math.max(5, Math.round(CONFIG.JAIL_SECONDS * mods.jailMult));
+      },
+      fineRate(s){
+        const mods = Rules.monthMods(s);
+        return Util.clamp(CONFIG.FINE_RATE_ON_CASH * mods.fineMult, 0.05, 0.95);
+      },
+      perClickEffective(s){
+        const mods = Rules.monthMods(s);
+        return Math.max(1, Math.round(s.perClickBase * mods.clickMult));
+      },
+      autoClicksPerSecond(s){
+        const mods = Rules.monthMods(s);
+        return Math.round(s.upg.autoClickLevel * 1.0 * mods.autoClickMult);
+      }
+    };
+
+    // ========= LOG =========
+    const Log = {
+      add(text, kind="warn"){
+        Game.state.log.unshift({ t: Util.now(), text, kind });
+        Game.state.log = Game.state.log.slice(0, 260);
+      }
+    };
+
+    // ========= STATS / RECORDES =========
+    const Stats = {
+      bumpRecordMaxCash(s){
+        if(s.cash > s.records.maxCash) s.records.maxCash = s.cash;
+      },
+      bumpRecordMaxWorth(s){
+        const w = Economy.netWorth(s);
+        if(w > s.records.maxWorth) s.records.maxWorth = w;
+      },
+      bumpRecordMaxClickBase(s){
+        if(s.perClickBase > s.records.maxClickBase) s.records.maxClickBase = s.perClickBase;
+      },
+      onPaidTax(s){
+        s.taxStreakNow += 1;
+        if(s.taxStreakNow > s.records.bestTaxStreak) s.records.bestTaxStreak = s.taxStreakNow;
+      },
+      onEvadedOrFailedTax(s){
+        s.taxStreakNow = 0;
+      },
+      onMonthNoJail(s){
+        s.noJailNow += 1;
+        if(s.noJailNow > s.records.bestNoJail) s.records.bestNoJail = s.noJailNow;
+      },
+      onJailed(s){
+        s.noJailNow = 0;
+      }
+    };
+
+    // ========= ECONOMIA =========
+    const Economy = {
+      companyMonthly(company, owned, mods){
+        const level = Number(owned.level || 1);
+        const employees = Number(owned.employees || 0);
+
+        const levelMult = 1 + (level - 1) * 0.15;
+        const grossBase = (company.baseProfit * levelMult) + (employees * (company.employeeProfitBonus || 0));
+        const gross = grossBase * (mods.companyProfitMult || 1);
+
+        const costs = (company.maintenance || 0) + (employees * (company.employeeMonthlyCost || 0));
+        const net = gross - costs;
+        return { gross, costs, net, level, employees };
+      },
+      companyTotalsMonth(s){
+        const mods = Rules.monthMods(s);
+        let gross = 0, costs = 0, net = 0, count = 0;
+
+        for(const id of Object.keys(s.ownedCompanies)){
+          const c = COMPANY_CATALOG.find(x => x.id === id);
+          if(!c) continue;
+          const owned = s.ownedCompanies[id];
+          const m = Economy.companyMonthly(c, owned, mods);
+          gross += m.gross; costs += m.costs; net += m.net; count++;
+        }
+        return { gross, costs, net, count };
+      },
+      companyValueEstimate(s){
+        let total = 0;
+        for(const id of Object.keys(s.ownedCompanies)){
+          const c = COMPANY_CATALOG.find(x => x.id === id);
+          if(!c) continue;
+          const owned = s.ownedCompanies[id];
+          const lvl = Number(owned.level||1);
+          const base = c.buyCost * CONFIG.COMPANY_VALUE_MULT;
+          total += base * (1 + (lvl-1)*0.12);
+        }
+        return total;
+      },
+      netWorth(s){
+        return s.cash + s.invested + Economy.companyValueEstimate(s);
+      }
+    };
+
+    // ========= SHOP =========
+    const SHOP = {
+      getItem(id){ return SHOP_CATALOG.find(x => x.id === id); },
+      getCost(id, s){ const it = SHOP.getItem(id); return it ? it.cost(s) : Infinity; },
+      buy(id){
+        const s = Game.state;
+        if(s.isJailed) return Game.toast("🚫 Preso: não pode comprar upgrades.", "bad");
+        const it = SHOP.getItem(id);
+        if(!it) return;
+        if(!it.canBuy(s)) return Game.toast("Não dá pra comprar agora.", "warn");
+        const cost = it.cost(s);
+        if(s.cash < cost) return Game.toast("Saldo insuficiente.", "bad");
+
+        it.apply(s);
+        Game.onAnyChange();
+      }
+    };
+
+    // ========= MISSÕES =========
+    const Missions = {
+      resetMonthly(s){
+        s.mission.monthClicks = 0;
+        s.mission.paidTaxThisMonth = false;
+        s.mission.monthlyClaimed = {};
+      },
+      resetWeekly(s){
+        s.mission.weekCompaniesBought = 0;
+        s.mission.weekNoJailMonths = 0;
+        s.mission.weeklyClaimed = {};
+      },
+      onMonthStart(s){
+        s.currentEventId = Util.randPick(EVENT_CATALOG).id;
+        Missions.resetMonthly(s);
+        if(((s.month-1) % 7) === 0){
+          Missions.resetWeekly(s);
+        }
+      },
+      tryClaim(id){
+        const s = Game.state;
+        const m = MISSION_CATALOG.find(x => x.id === id);
+        if(!m) return;
+
+        const claimedMap = (m.type === "weekly") ? s.mission.weeklyClaimed : s.mission.monthlyClaimed;
+        if(claimedMap[id]) return Game.toast("Missão já coletada.", "warn");
+
+        const prog = m.progress(s);
+        if(prog < m.goal) return Game.toast("Ainda não completou.", "warn");
+
+        claimedMap[id] = true;
+
+        if(m.reward?.cash){
+          s.cash += m.reward.cash;
+          s.totalEarned += m.reward.cash;
+          Log.add(`🎯 Missão concluída: +${Util.money(m.reward.cash)}.`, "good");
+        } else {
+          Log.add(`🎯 Missão concluída!`, "good");
+        }
+
+        Game.onAnyChange();
+      }
+    };
+
+    // ========= PRESTÍGIO =========
+    const Prestige = {
+      targetWorth(s){
+        return Math.round(CONFIG.PRESTIGE_START_TARGET * Math.pow(CONFIG.PRESTIGE_TARGET_GROWTH, s.prestigeLevel));
+      },
+      canPrestige(s){
+        return Economy.netWorth(s) >= Prestige.targetWorth(s);
+      },
+      preview(s){
+        const t = Prestige.targetWorth(s);
+        const w = Economy.netWorth(s);
+        const nextLevel = s.prestigeLevel + 1;
+        const nextMult = 1 + (nextLevel * CONFIG.PRESTIGE_MULT_PER_LEVEL);
+        return { t, w, nextLevel, nextMult };
+      },
+      doPrestige(s){
+        if(!Prestige.canPrestige(s)) return;
+
+        const keep = {
+          prestigeLevel: s.prestigeLevel + 1,
+          totalEarned: s.totalEarned,
+          totalTaxPaid: s.totalTaxPaid,
+          totalFinesPaid: s.totalFinesPaid,
+          records: s.records,
+          bestHistory: s.bestHistory,
+        };
+
+        const fresh = defaultState();
+        fresh.prestigeLevel = keep.prestigeLevel;
+        fresh.totalEarned = keep.totalEarned;
+        fresh.totalTaxPaid = keep.totalTaxPaid;
+        fresh.totalFinesPaid = keep.totalFinesPaid;
+        fresh.records = keep.records;
+        fresh.bestHistory = keep.bestHistory;
+
+        fresh.cash = 500 * keep.prestigeLevel;
+
+        Game.state = fresh;
+        Log.add(`✨ Prestígio feito! Agora Prestígio ${fresh.prestigeLevel} (x${Rules.prestigeMult(fresh).toFixed(2)}).`, "good");
+        Missions.onMonthStart(Game.state);
+        Game.onAnyChange(true);
+      }
+    };
+
+    // ========= UI CACHE =========
+    const UI = {};
+    function cacheUI(){
+      const ids = [
+        "badgeMonth","badgeClock","badgeJail","badgeEvent",
+        "uiCash","uiInvested","uiPerClickEff","uiAutoCps","uiPrestige","uiNetWorth",
+        "uiTotalEarned","uiTotalTaxPaid",
+        "btnClick","btnPrestige","btnSave","btnReset",
+        "inDeposit","inWithdraw","btnDeposit","btnWithdraw",
+        "uiCompanies","uiShop","uiStaff","uiMissions",
+        "uiLog","btnClearLog",
+        "taxOverlay","taxMonthTitle","taxInfo","btnPayTax","btnEvade",
+        "jailOverlay","jailInfo","btnJailOk",
+        "prestigeOverlay","prestigeInfo","btnPrestigeConfirm","btnPrestigeCancel",
+        "uiCompanyCount","uiCompanyNet",
+        "uiTaxRateNow","uiCatchNow",
+        "uiEventDesc",
+        "uiRecMaxCash","uiRecMaxWorth","uiRecMaxClick","uiRecTaxStreak","uiRecNoJailNow","uiRecNoJailBest",
+        "notePrestige",
+        "chart"
+      ];
+      for(const id of ids){
+        UI[id] = document.getElementById(id);
+        if(!UI[id]) throw new Error("Elemento não encontrado: #" + id);
+      }
+      UI.tabButtons = Array.from(document.querySelectorAll(".tab"));
+      UI.tabPanes = Array.from(document.querySelectorAll(".tabPane"));
+    }
+
+    // ========= DEFAULT STATE =========
+    function defaultState(){
+      const s = {
+        month: 1,
+        cash: 0,
+        invested: 0,
+        perClickBase: CONFIG.CLICK_START,
+
+        upg: {
+          clickLevel: 1,
+          autoClickLevel: 0,
+          companyBoostLevel: 0,
+          taxReliefLevel: 0,
+          fiscalShieldLevel: 0
+        },
+
+        prestigeLevel: 0,
+
+        monthEndsAt: Util.now() + CONFIG.MONTH_SECONDS*1000,
+        isJailed: false,
+        jailEndsAt: 0,
+
+        ownedCompanies: {},
+        staffOwned: { contador:false, advogado:false, gerente:false },
+
+        currentEventId: "boom",
+
+        monthClickEarnings: 0,
+        monthInterestEarnings: 0,
+        monthCompanyNetEarnings: 0,
+
+        totalEarned: 0,
+        totalTaxPaid: 0,
+        totalFinesPaid: 0,
+
+        mission: {
+          monthClicks: 0,
+          paidTaxThisMonth: false,
+          monthStartAt: 1,
+          monthlyClaimed: {},
+          weekCompaniesBought: 0,
+          weekNoJailMonths: 0,
+          weeklyClaimed: {}
+        },
+
+        records: {
+          maxCash: 0,
+          maxWorth: 0,
+          maxClickBase: CONFIG.CLICK_START,
+          bestTaxStreak: 0,
+          bestNoJail: 0
+        },
+        taxStreakNow: 0,
+        noJailNow: 0,
+
+        bestHistory: [],
+        log: []
+      };
+
+      Missions.onMonthStart(s);
+      return s;
+    }
+
+    // ========= CLICK UPGRADE FORMULAS =========
+    function nextClickValueBase(current){
+      const next = Math.round(current * CONFIG.CLICK_UP_MULT);
+      const candidate = Math.max(current + 1, next);
+      return Math.min(CONFIG.CLICK_MAX_BASE, candidate);
+    }
+
+    // ========= GAME =========
+    const Game = {
+      state: defaultState(),
+      timers: { tick:null, autosave:null },
+
+      init(){
+        const loaded = Storage.load();
+        if(loaded && typeof loaded === "object"){
+          this.state = this.migrate(loaded);
+          Log.add("✅ Save carregado.", "good");
+        } else {
+          Log.add("🎮 Jogo iniciado.", "warn");
+        }
+
+        this.bind();
+        this.renderAll();
+
+        if(this.timers.tick) clearInterval(this.timers.tick);
+        this.timers.tick = setInterval(() => this.tick(), CONFIG.TICK_MS);
+
+        if(this.timers.autosave) clearInterval(this.timers.autosave);
+        this.timers.autosave = setInterval(() => this.saveSilent(), CONFIG.AUTOSAVE_SECONDS*1000);
+
+        diag("✅ JS OK — jogo rodando");
+      },
+
+      migrate(raw){
+        const base = defaultState();
+        const s = Object.assign(base, raw);
+
+        s.upg = Object.assign(base.upg, raw.upg || {});
+        s.staffOwned = Object.assign(base.staffOwned, raw.staffOwned || {});
+        s.ownedCompanies = (raw.ownedCompanies && typeof raw.ownedCompanies==="object") ? raw.ownedCompanies : {};
+        s.mission = Object.assign(base.mission, raw.mission || {});
+        s.records = Object.assign(base.records, raw.records || {});
+        s.bestHistory = Array.isArray(raw.bestHistory) ? raw.bestHistory.slice(0, 80) : [];
+        s.log = Array.isArray(raw.log) ? raw.log.slice(0, 260) : [];
+
+        s.perClickBase = Util.clamp(Number(s.perClickBase||CONFIG.CLICK_START), 1, CONFIG.CLICK_MAX_BASE);
+        s.prestigeLevel = Math.max(0, Number(s.prestigeLevel||0));
+
+        if(s.isJailed && Util.now() >= Number(s.jailEndsAt||0)){
+          s.isJailed = false;
+          s.jailEndsAt = 0;
+        }
+
+        for(const id of Object.keys(s.ownedCompanies)){
+          const c = COMPANY_CATALOG.find(x=>x.id===id);
+          if(!c){ delete s.ownedCompanies[id]; continue; }
+          const oc = s.ownedCompanies[id] || {};
+          oc.level = Util.clamp(Number(oc.level||1), 1, 10);
+          oc.employees = Util.clamp(Number(oc.employees||0), 0, c.employeeSlots||0);
+          s.ownedCompanies[id] = oc;
+        }
+
+        return s;
+      },
+
+      toast(msg, kind="warn"){
+        Log.add(msg, kind);
+        this.renderLog();
+      },
+
+      bind(){
+        UI.tabButtons.forEach(btn=>{
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-tab");
+            UI.tabButtons.forEach(b=>b.classList.toggle("active", b===btn));
+            UI.tabPanes.forEach(p=> p.style.display = (p.id===target) ? "" : "none");
+          });
+        });
+
+        UI.btnClick.addEventListener("click", () => this.doClick(1));
+        UI.btnClick.addEventListener("touchstart", (e)=>{ e.preventDefault(); this.doClick(1); }, {passive:false});
+
+        UI.btnDeposit.addEventListener("click", ()=>{ const v = Util.parseMoney(UI.inDeposit.value); UI.inDeposit.value=""; this.deposit(v); });
+        UI.btnWithdraw.addEventListener("click", ()=>{ const v = Util.parseMoney(UI.inWithdraw.value); UI.inWithdraw.value=""; this.withdraw(v); });
+
+        UI.btnSave.addEventListener("click", ()=> this.saveNow());
+        UI.btnReset.addEventListener("click", ()=> this.reset());
+
+        UI.btnClearLog.addEventListener("click", ()=>{
+          this.state.log = [];
+          Log.add("🧹 Log limpo.", "warn");
+          this.onAnyChange();
+          this.renderLog();
+        });
+
+        UI.btnPayTax.addEventListener("click", ()=> this.payTax());
+        UI.btnEvade.addEventListener("click", ()=> this.evadeTax());
+
+        UI.uiCompanies.addEventListener("click", (e)=>{
+          const el = e.target.closest("[data-action]");
+          if(!el) return;
+          const action = el.getAttribute("data-action");
+          const id = el.getAttribute("data-id");
+          if(!id) return;
+          if(action==="buy") this.buyCompany(id);
+          if(action==="sell") this.sellCompany(id);
+          if(action==="up") this.upgradeCompany(id);
+          if(action==="hire") this.hireEmployee(id);
+          if(action==="fire") this.fireEmployee(id);
+        });
+
+        UI.uiShop.addEventListener("click", (e)=>{
+          const el = e.target.closest("[data-buy]");
+          if(!el) return;
+          SHOP.buy(el.getAttribute("data-buy"));
+          this.renderAll();
+        });
+
+        UI.uiStaff.addEventListener("click", (e)=>{
+          const el = e.target.closest("[data-staff]");
+          if(!el) return;
+          const id = el.getAttribute("data-staff");
+          this.toggleStaff(id);
+        });
+
+        UI.uiMissions.addEventListener("click", (e)=>{
+          const el = e.target.closest("[data-claim]");
+          if(!el) return;
+          Missions.tryClaim(el.getAttribute("data-claim"));
+          this.renderAll();
+        });
+
+        UI.btnPrestige.addEventListener("click", ()=> this.openPrestige());
+        UI.btnPrestigeCancel.addEventListener("click", ()=> UI.prestigeOverlay.classList.remove("show"));
+        UI.btnPrestigeConfirm.addEventListener("click", ()=>{
+          UI.prestigeOverlay.classList.remove("show");
+          Prestige.doPrestige(this.state);
+          this.renderAll();
+        });
+      },
+
+      onAnyChange(forceSave=false){
+        Stats.bumpRecordMaxCash(this.state);
+        Stats.bumpRecordMaxWorth(this.state);
+        if(forceSave) this.saveSilent();
+      },
+
+      saveSilent(){ Storage.save(this.state); },
+      saveNow(){
+        const ok = Storage.save(this.state);
+        Log.add(ok ? "💾 Salvo." : "❌ Falha ao salvar.", ok ? "good" : "bad");
+        this.renderLog();
+      },
+
+      reset(){
+        if(!confirm("Resetar tudo? Você vai perder o progresso.")) return;
+        Storage.clear();
+        this.state = defaultState();
+        UI.taxOverlay.classList.remove("show");
+        UI.jailOverlay.classList.remove("show");
+        UI.prestigeOverlay.classList.remove("show");
+        Log.add("🧨 Reset feito.", "warn");
+        this.saveSilent();
+        this.renderAll();
+      },
+
+      doClick(times){
+        const s = this.state;
+        if(s.isJailed) return;
+        const eff = Rules.perClickEffective(s);
+        const gain = eff * times;
+
+        s.cash += gain;
+        s.monthClickEarnings += gain;
+        s.totalEarned += gain;
+
+        s.mission.monthClicks += times;
+
+        Stats.bumpRecordMaxCash(s);
+        Stats.bumpRecordMaxWorth(s);
+
+        this.renderQuick();
+      },
+
+      deposit(amount){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode investir.", "bad");
+        if(amount <= 0) return;
+        if(amount > s.cash) return this.toast("Saldo insuficiente.", "bad");
+        s.cash -= amount;
+        s.invested += amount;
+        Log.add(`📈 Depositou ${Util.money(amount)}.`, "good");
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+      withdraw(amount){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode resgatar.", "bad");
+        if(amount <= 0) return;
+        if(amount > s.invested) return this.toast("Investimento insuficiente.", "bad");
+        s.invested -= amount;
+        s.cash += amount;
+        Log.add(`🏦 Resgatou ${Util.money(amount)}.`, "warn");
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+
+      staffMonthlyCost(s){
+        let sum = 0;
+        for(const it of STAFF_CATALOG){
+          if(s.staffOwned[it.id]) sum += it.monthlyCost;
+        }
+        return sum;
+      },
+      toggleStaff(id){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode mexer na equipe.", "bad");
+        const it = STAFF_CATALOG.find(x=>x.id===id);
+        if(!it) return;
+
+        s.staffOwned[id] = !s.staffOwned[id];
+        Log.add(`${s.staffOwned[id] ? "✅ Contratou" : "🛑 Demitiu"}: ${it.name}.`, s.staffOwned[id] ? "good":"warn");
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+
+      buyCompany(id){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode comprar empresa.", "bad");
+        const c = COMPANY_CATALOG.find(x=>x.id===id);
+        if(!c) return;
+        if(s.ownedCompanies[id]) return this.toast("Você já tem essa empresa.", "warn");
+        if(s.cash < c.buyCost) return this.toast("Saldo insuficiente.", "bad");
+
+        s.cash -= c.buyCost;
+        s.ownedCompanies[id] = { level: 1, employees: 0 };
+        Log.add(`🏢 Comprou: ${c.name} por ${Util.money(c.buyCost)}.`, "good");
+
+        s.mission.weekCompaniesBought += 1;
+
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+      sellCompany(id){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode vender empresa.", "bad");
+        const c = COMPANY_CATALOG.find(x=>x.id===id);
+        if(!c || !s.ownedCompanies[id]) return;
+
+        const refund = Math.round(c.buyCost * 0.65);
+        delete s.ownedCompanies[id];
+        s.cash += refund;
+        Log.add(`🏷️ Vendeu: ${c.name} e recebeu ${Util.money(refund)}.`, "warn");
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+      upgradeCompany(id){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode dar upgrade.", "bad");
+        const c = COMPANY_CATALOG.find(x=>x.id===id);
+        if(!c || !s.ownedCompanies[id]) return;
+
+        const oc = s.ownedCompanies[id];
+        const max = 10;
+        if(oc.level >= max) return this.toast("🚀 Nível máximo.", "warn");
+
+        const cost = Math.round(c.buyCost * 0.35 * oc.level);
+        if(s.cash < cost) return this.toast("Saldo insuficiente.", "bad");
+
+        s.cash -= cost;
+        oc.level += 1;
+        Log.add(`⬆️ Upgrade em ${c.name}: nível ${oc.level}. (Custo ${Util.money(cost)})`, "good");
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+      hireEmployee(id){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode contratar.", "bad");
+        const c = COMPANY_CATALOG.find(x=>x.id===id);
+        if(!c || !s.ownedCompanies[id]) return;
+
+        const oc = s.ownedCompanies[id];
+        const slots = c.employeeSlots || 0;
+        if(oc.employees >= slots) return this.toast("Máximo de funcionários.", "warn");
+        oc.employees += 1;
+        Log.add(`👥 Contratou 1 funcionário em ${c.name}.`, "good");
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+      fireEmployee(id){
+        const s = this.state;
+        if(s.isJailed) return this.toast("🚫 Preso: não pode demitir.", "bad");
+        const c = COMPANY_CATALOG.find(x=>x.id===id);
+        if(!c || !s.ownedCompanies[id]) return;
+
+        const oc = s.ownedCompanies[id];
+        if(oc.employees <= 0) return this.toast("Sem funcionários.", "warn");
+        oc.employees -= 1;
+        Log.add(`👤 Demitiu 1 funcionário em ${c.name}.`, "warn");
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+
+      monthEarningsForTax(s){
+        const raw = s.monthClickEarnings + s.monthInterestEarnings + s.monthCompanyNetEarnings;
+        return Math.max(0, raw);
+      },
+
+      showTaxModal(){
+        const s = this.state;
+        const taxable = this.monthEarningsForTax(s);
+        const taxRate = Rules.taxRate(s);
+        const tax = taxable * taxRate;
+
+        UI.taxMonthTitle.textContent = `Imposto do Mês ${s.month}`;
+        UI.taxInfo.innerHTML =
+          `Ganhos do mês (p/ imposto): <b>${Util.money(taxable)}</b><br>` +
+          `— Cliques: <b>${Util.money(s.monthClickEarnings)}</b><br>` +
+          `— Juros: <b>${Util.money(s.monthInterestEarnings)}</b><br>` +
+          `— Empresas (líquido): <b>${Util.money(s.monthCompanyNetEarnings)}</b><br><br>` +
+          `Taxa efetiva: <b>${Util.pct(taxRate)}</b><br>` +
+          `Imposto: <b>${Util.money(tax)}</b><br>` +
+          `Saldo: <b>${Util.money(s.cash)}</b>`;
+        UI.taxOverlay.classList.add("show");
+      },
+
+      payTax(){
+        const s = this.state;
+        const taxable = this.monthEarningsForTax(s);
+        const tax = taxable * Rules.taxRate(s);
+
+        let paid = 0;
+        if(tax > 0){
+          paid = Math.min(s.cash, tax);
+          s.cash -= paid;
+          s.totalTaxPaid += paid;
+          s.mission.paidTaxThisMonth = true;
+          Stats.onPaidTax(s);
+          Log.add(`🧾 Pagou imposto: ${Util.money(paid)}.`, "good");
+        } else {
+          s.mission.paidTaxThisMonth = true;
+          Stats.onPaidTax(s);
+          Log.add("🧾 Sem imposto (ganhos tributáveis 0).", "warn");
+        }
+
+        UI.taxOverlay.classList.remove("show");
+        this.advanceMonth();
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+
+      evadeTax(){
+        const s = this.state;
+        const taxable = this.monthEarningsForTax(s);
+        const tax = taxable * Rules.taxRate(s);
+
+        if(tax <= 0){
+          Stats.onEvadedOrFailedTax(s);
+          Log.add("🕵️ Tentou sonegar, mas não tinha imposto.", "warn");
+          UI.taxOverlay.classList.remove("show");
+          this.advanceMonth();
+          this.onAnyChange(true);
+          this.renderAll();
+          return;
+        }
+
+        const caught = Math.random() < Rules.catchChance(s);
+        if(!caught){
+          Stats.onEvadedOrFailedTax(s);
+          Log.add(`🕵️ Sonegou com sucesso! (Evitou ${Util.money(tax)}).`, "good");
+          UI.taxOverlay.classList.remove("show");
+          this.advanceMonth();
+          this.onAnyChange(true);
+          this.renderAll();
+          return;
+        }
+
+        Stats.onEvadedOrFailedTax(s);
+        Stats.onJailed(s);
+
+        const fineRate = Rules.fineRate(s);
+        const fine = s.cash * fineRate;
+        s.cash -= fine;
+        s.totalFinesPaid += fine;
+
+        Log.add(`🚔 Pegaram você! Multa: ${Util.money(fine)} (${Util.pct(fineRate)} do saldo).`, "bad");
+
+        UI.taxOverlay.classList.remove("show");
+        this.jail();
+        this.onAnyChange(true);
+        this.renderAll();
+      },
+
+      jail(){
+        const s = this.state;
+        s.isJailed = true;
+        s.jailEndsAt = Util.now() + (Rules.jailSeconds(s) * 1000);
+        UI.jailOverlay.classList.add("show");
+        this.renderJailCountdown();
+      },
+
+      renderJailCountdown(){
+        const s = this.state;
+        const left = Math.max(0, Math.ceil((s.jailEndsAt - Util.now())/1000));
+        UI.jailInfo.innerHTML =
+          `Tempo restante: <b>${Util.pad2(Math.floor(left/60))}:${Util.pad2(left%60)}</b><br>` +
+          `Você não pode clicar, investir, comprar upgrades ou gerenciar empresas.`;
+      },
+
+      advanceMonth(){
+        const s = this.state;
+
+        if(!s.isJailed){
+          Stats.onMonthNoJail(s);
+          s.mission.weekNoJailMonths += 1;
+        }
+
+        const worth = Economy.netWorth(s);
+        s.bestHistory.push({ month: s.month, worth });
+        s.bestHistory = s.bestHistory.slice(-60);
+
+        s.month += 1;
+        s.monthClickEarnings = 0;
+        s.monthInterestEarnings = 0;
+        s.monthCompanyNetEarnings = 0;
+
+        s.monthEndsAt = Util.now() + CONFIG.MONTH_SECONDS*1000;
+
+        Missions.onMonthStart(s);
+      },
+
+      onMonthClose(){
+        const s = this.state;
+
+        const interest = s.invested * CONFIG.INVEST_MONTHLY_RATE;
+        if(interest > 0){
+          s.invested += interest;
+          s.monthInterestEarnings += interest;
+          s.totalEarned += interest;
+          Log.add(`💹 Juros do mês: ${Util.money(interest)} (1%).`, "good");
+        }
+
+        const totals = Economy.companyTotalsMonth(s);
+        const staffCost = this.staffMonthlyCost(s);
+
+        if(totals.count > 0){
+          s.cash += totals.net;
+          s.monthCompanyNetEarnings += totals.net;
+
+          if(totals.net > 0){
+            s.totalEarned += totals.net;
+          }
+          Log.add(`🏢 Empresas — Líquido: ${Util.money(totals.net)}.`, totals.net >= 0 ? "good":"bad");
+        }
+
+        if(staffCost > 0){
+          s.cash -= staffCost;
+          Log.add(`👥 Equipe — Custos do mês: ${Util.money(staffCost)}.`, "warn");
+        }
+
+        Stats.bumpRecordMaxCash(s);
+        Stats.bumpRecordMaxWorth(s);
+
+        this.showTaxModal();
+      },
+
+      openPrestige(){
+        const s = this.state;
+        const p = Prestige.preview(s);
+        const can = Prestige.canPrestige(s);
+
+        const msg =
+          `Seu patrimônio: <b>${Util.money(p.w)}</b><br>` +
+          `Objetivo: <b>${Util.money(p.t)}</b><br><br>` +
+          `Após o prestígio: <b>Prestígio ${p.nextLevel}</b> (x<b>${p.nextMult.toFixed(2)}</b>)<br>` +
+          `Você recomeça com progresso básico, mas fica mais forte permanentemente.`;
+
+        UI.prestigeInfo.innerHTML = msg;
+        UI.btnPrestigeConfirm.disabled = !can;
+        UI.btnPrestigeConfirm.textContent = can ? "✨ Confirmar Prestígio" : "🔒 Falta patrimônio";
+
+        UI.prestigeOverlay.classList.add("show");
+      },
+
+      tick(){
+        const s = this.state;
+        const now = Util.now();
+
+        if(s.isJailed){
+          UI.badgeClock.textContent = `🚔 Preso...`;
+          this.renderJailCountdown();
+          if(now >= s.jailEndsAt){
+            s.isJailed = false;
+            s.jailEndsAt = 0;
+            UI.jailOverlay.classList.remove("show");
+            Log.add("✅ Você foi solto.", "good");
+            this.advanceMonth();
+            this.onAnyChange(true);
+            this.renderAll();
+          }
+          return;
+        }
+
+        this.autoClickTick();
+
+        const left = Math.max(0, Math.ceil((s.monthEndsAt - now)/1000));
+        UI.badgeClock.textContent = `⏱️ ${Util.pad2(Math.floor(left/60))}:${Util.pad2(left%60)}`;
+
+        if(now >= s.monthEndsAt){
+          this.onMonthClose();
+          this.onAnyChange(true);
+          this.renderAll();
+        }
+      },
+
+      autoClickAcc: 0,
+      autoClickTick(){
+        const s = this.state;
+        const cps = Rules.autoClicksPerSecond(s);
+        if(cps <= 0) return;
+
+        this.autoClickAcc += (CONFIG.TICK_MS / 1000);
+        const clicksToDo = Math.floor(this.autoClickAcc * cps);
+        if(clicksToDo > 0){
+          this.autoClickAcc -= clicksToDo / cps;
+          this.doClick(clicksToDo);
+        }
+      },
+
+      renderAll(){
+        this.renderQuick();
+        this.renderShop();
+        this.renderCompanies();
+        this.renderStaff();
+        this.renderMissions();
+        this.renderStatsTab();
+        this.renderLog();
+        this.renderChart();
+      },
+
+      renderQuick(){
+        const s = this.state;
+
+        const ev = EVENT_CATALOG.find(x=>x.id===s.currentEventId);
+        UI.badgeEvent.textContent = `🎲 Evento: ${ev ? ev.name : "—"}`;
+        UI.uiEventDesc.textContent = ev ? ev.desc : "—";
+
+        UI.badgeMonth.textContent = `Mês ${s.month}`;
+        UI.badgeJail.textContent = s.isJailed ? "🚔 Preso" : "✅ Livre";
+
+        const perClickEff = Rules.perClickEffective(s);
+        const cps = Rules.autoClicksPerSecond(s);
+        const pMult = Rules.prestigeMult(s);
+
+        UI.uiCash.textContent = Util.money(s.cash);
+        UI.uiInvested.textContent = Util.money(s.invested);
+        UI.uiPerClickEff.textContent = Util.money(perClickEff);
+        UI.uiAutoCps.textContent = `${cps}/s`;
+        UI.uiPrestige.textContent = `${s.prestigeLevel} (x${pMult.toFixed(2)})`;
+        UI.uiNetWorth.textContent = Util.money(Economy.netWorth(s));
+        UI.uiTotalEarned.textContent = Util.money(s.totalEarned);
+        UI.uiTotalTaxPaid.textContent = Util.money(s.totalTaxPaid);
+
+        const t = Economy.companyTotalsMonth(s);
+        UI.uiCompanyCount.textContent = String(t.count);
+        UI.uiCompanyNet.textContent = Util.money(t.net);
+        UI.uiTaxRateNow.textContent = Util.pct(Rules.taxRate(s));
+        UI.uiCatchNow.textContent = Util.pct(Rules.catchChance(s));
+
+        const target = Prestige.targetWorth(s);
+        const worth = Economy.netWorth(s);
+        const can = Prestige.canPrestige(s);
+        UI.btnPrestige.disabled = s.isJailed;
+        UI.notePrestige.innerHTML =
+          `Prestígio: seu patrimônio <b>${Util.money(worth)}</b> / objetivo <b>${Util.money(target)}</b> ` +
+          `${can ? `<span class="tag good">PRONTO</span>` : `<span class="tag warn">FALTANDO</span>`}<br>` +
+          `<b>1 mês = 1 min</b>. No fim do mês: pagar imposto ou tentar sonegar. Se for pego: preso + multa.`;
+      },
+
+      renderShop(){
+        const s = this.state;
+
+        UI.uiShop.innerHTML = SHOP_CATALOG.map(it=>{
+          const lvl = it.getLevel(s);
+          const can = it.canBuy(s);
+          const cost = it.cost(s);
+          const afford = s.cash >= cost;
+          const disabled = s.isJailed || !can || !afford;
+
+          const pills = [
+            `<span class="pill warn">Nível: <b>${lvl}</b></span>`,
+            `<span class="pill warn">Custo: <b>${Util.money(cost)}</b></span>`,
+            disabled ? `<span class="pill bad">Indisponível</span>` : `<span class="pill good">Disponível</span>`
+          ].join("");
+
+          return `
+            <div class="itemCard">
+              <div class="left">
+                <div class="name">${Util.esc(it.name)}</div>
+                <div class="desc">${Util.esc(it.desc)}</div>
+                <div class="pillRow">${pills}</div>
+              </div>
+              <div style="min-width:170px; display:grid; gap:8px;">
+                <button class="btn small good" data-buy="${it.id}" ${disabled ? "disabled":""}>Comprar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderCompanies(){
+        const s = this.state;
+
+        UI.uiCompanies.innerHTML = COMPANY_CATALOG.map(c=>{
+          const owned = s.ownedCompanies[c.id];
+          const isOwned = !!owned;
+
+          const oc = owned || { level: 1, employees: 0 };
+          const mods = Rules.monthMods(s);
+          const m = Economy.companyMonthly(c, oc, mods);
+
+          const canBuy = !isOwned && !s.isJailed && s.cash >= c.buyCost;
+          const canSell = isOwned && !s.isJailed;
+
+          const upCost = Math.round(c.buyCost * 0.35 * oc.level);
+          const canUp = isOwned && !s.isJailed && oc.level < 10 && s.cash >= upCost;
+
+          const canHire = isOwned && !s.isJailed && oc.employees < (c.employeeSlots||0);
+          const canFire = isOwned && !s.isJailed && oc.employees > 0;
+
+          const refund = Math.round(c.buyCost * 0.65);
+
+          return `
+            <div class="itemCard">
+              <div class="left">
+                <div class="name">${Util.esc(c.name)}</div>
+                <div class="desc">${Util.esc(c.desc||"")}</div>
+                <div class="pillRow">
+                  <span class="pill warn">Compra: <b>${Util.money(c.buyCost)}</b></span>
+                  <span class="pill good">Bruto/mês: <b>${Util.money(m.gross)}</b></span>
+                  <span class="pill bad">Custos/mês: <b>${Util.money(m.costs)}</b></span>
+                  <span class="pill ${m.net>=0?"good":"bad"}">Líquido: <b>${Util.money(m.net)}</b></span>
+                  <span class="pill warn">Nível: <b>${oc.level}</b></span>
+                  <span class="pill warn">Func: <b>${oc.employees}/${c.employeeSlots||0}</b></span>
+                </div>
+              </div>
+              <div style="min-width:170px; display:grid; gap:8px;">
+                ${!isOwned ? `
+                  <button class="btn small good" data-action="buy" data-id="${c.id}" ${canBuy ? "" : "disabled"}>Comprar</button>
+                ` : `
+                  <button class="btn tiny good" data-action="up" data-id="${c.id}" ${canUp ? "" : "disabled"}>⬆️ Upgrade (${Util.money(upCost)})</button>
+                  <div class="row" style="gap:8px;">
+                    <button class="btn tiny secondary" data-action="hire" data-id="${c.id}" ${canHire ? "" : "disabled"}>👥 +</button>
+                    <button class="btn tiny secondary" data-action="fire" data-id="${c.id}" ${canFire ? "" : "disabled"}>👤 -</button>
+                  </div>
+                  <button class="btn tiny bad" data-action="sell" data-id="${c.id}" ${canSell ? "" : "disabled"}>Vender (${Util.money(refund)})</button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderStaff(){
+        const s = this.state;
+
+        UI.uiStaff.innerHTML = STAFF_CATALOG.map(it=>{
+          const on = !!s.staffOwned[it.id];
+          const disabled = s.isJailed;
+          return `
+            <div class="itemCard">
+              <div class="left">
+                <div class="name">${Util.esc(it.name)} ${on ? `<span class="tag good">ATIVO</span>` : `<span class="tag warn">INATIVO</span>`}</div>
+                <div class="desc">${Util.esc(it.desc)}</div>
+                <div class="pillRow">
+                  <span class="pill bad">Mensalidade: <b>${Util.money(it.monthlyCost)}</b></span>
+                </div>
+              </div>
+              <div style="min-width:170px; display:grid; gap:8px;">
+                <button class="btn small ${on ? "bad":"good"}" data-staff="${it.id}" ${disabled ? "disabled":""}>
+                  ${on ? "Demitir" : "Contratar"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const cost = this.staffMonthlyCost(s);
+        UI.uiStaff.innerHTML += `
+          <div class="stat">
+            <div class="k">Custo total da equipe por mês</div>
+            <div class="v">${Util.money(cost)}</div>
+            <div class="note">É descontado automaticamente no fechamento do mês.</div>
+          </div>
+        `;
+      },
+
+      renderMissions(){
+        const s = this.state;
+
+        UI.uiMissions.innerHTML = MISSION_CATALOG.map(m=>{
+          const prog = m.progress(s);
+          const done = prog >= m.goal;
+
+          const claimedMap = (m.type==="weekly") ? s.mission.weeklyClaimed : s.mission.monthlyClaimed;
+          const claimed = !!claimedMap[m.id];
+
+          const rewardTxt = m.reward?.cash ? `+${Util.money(m.reward.cash)}` : "—";
+
+          return `
+            <div class="itemCard">
+              <div class="left">
+                <div class="name">${Util.esc(m.name)} ${claimed ? `<span class="tag good">COLETADA</span>` : (done ? `<span class="tag good">PRONTA</span>` : `<span class="tag warn">EM PROGRESSO</span>`)}</div>
+                <div class="desc">${Util.esc(m.desc)}</div>
+                <div class="pillRow">
+                  <span class="pill warn">${m.type==="weekly" ? "Semanal" : "Diária"}</span>
+                  <span class="pill warn">Progresso: <b>${prog}</b> / ${m.goal}</span>
+                  <span class="pill good">Recompensa: <b>${rewardTxt}</b></span>
+                </div>
+              </div>
+              <div style="min-width:170px; display:grid; gap:8px;">
+                <button class="btn small good" data-claim="${m.id}" ${(!done || claimed) ? "disabled":""}>Coletar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      },
+
+      renderStatsTab(){
+        const s = this.state;
+        UI.uiRecMaxCash.textContent = Util.money(s.records.maxCash);
+        UI.uiRecMaxWorth.textContent = Util.money(s.records.maxWorth);
+        UI.uiRecMaxClick.textContent = Util.money(s.records.maxClickBase);
+        UI.uiRecTaxStreak.textContent = `${s.records.bestTaxStreak} meses`;
+        UI.uiRecNoJailNow.textContent = String(s.noJailNow);
+        UI.uiRecNoJailBest.textContent = String(s.records.bestNoJail);
+      },
+
+      renderLog(){
+        const list = this.state.log;
+        if(!list.length){
+          UI.uiLog.innerHTML = `<div class="item"><span class="tag warn">INFO</span>Sem histórico ainda.</div>`;
+          return;
+        }
+        UI.uiLog.innerHTML = list.map(it=>{
+          const d = new Date(it.t);
+          const hh = Util.pad2(d.getHours());
+          const mm = Util.pad2(d.getMinutes());
+          const kind = it.kind || "warn";
+          const tag = kind === "good" ? "OK" : (kind === "bad" ? "ERRO" : "INFO");
+          return `<div class="item"><span class="tag ${kind}">${tag}</span><span class="muted">[${hh}:${mm}]</span> ${Util.esc(it.text)}</div>`;
+        }).join("");
+      },
+
+      renderChart(){
+        const s = this.state;
+        const canvas = UI.chart;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+
+        ctx.clearRect(0,0,w,h);
+
+        const data = s.bestHistory.slice(-40);
+        if(data.length < 2){
+          ctx.fillStyle = "rgba(255,255,255,.75)";
+          ctx.font = "16px system-ui";
+          ctx.fillText("Jogue alguns meses para gerar o gráfico.", 18, 40);
+          return;
+        }
+
+        const values = data.map(d=>d.worth);
+        const minV = Math.min(...values);
+        const maxV = Math.max(...values);
+        const pad = 24;
+
+        ctx.strokeStyle = "rgba(255,255,255,.10)";
+        ctx.lineWidth = 1;
+        for(let i=0;i<4;i++){
+          const y = pad + (i*(h-2*pad)/3);
+          ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w-pad, y); ctx.stroke();
+        }
+
+        ctx.strokeStyle = "rgba(255,255,255,.85)";
+        ctx.lineWidth = 2;
+
+        const xFor = (i)=> pad + (i*(w-2*pad)/(data.length-1));
+        const yFor = (v)=>{
+          if(maxV===minV) return h/2;
+          const t = (v - minV) / (maxV - minV);
+          return (h-pad) - t*(h-2*pad);
+        };
+
+        ctx.beginPath();
+        for(let i=0;i<data.length;i++){
+          const x = xFor(i);
+          const y = yFor(values[i]);
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+
+        const lx = xFor(data.length-1);
+        const ly = yFor(values[values.length-1]);
+        ctx.fillStyle = "rgba(34,197,94,.95)";
+        ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI*2); ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,.75)";
+        ctx.font = "14px system-ui";
+        ctx.fillText("Min: " + Util.money(minV), pad, 18);
+        ctx.fillText("Max: " + Util.money(maxV), w - pad - 170, 18);
+      }
+    };
+
+    // ========= START =========
+    function start(){
+      cacheUI();
+      Game.init();
+    }
+    if(document.readyState === "loading"){
+      document.addEventListener("DOMContentLoaded", start);
+    }else{
+      start();
+    }
+
+    // ========= EXPOSE API =========
+    window.GameAPI = {
+      CONFIG,
+      COMPANY_CATALOG,
+      SHOP_CATALOG,
+      STAFF_CATALOG,
+      EVENT_CATALOG,
+      MISSION_CATALOG,
+      get state(){ return Game.state; },
+      addCash(v){ Game.state.cash += Number(v||0); Game.state.totalEarned += Math.max(0, Number(v||0)); Game.onAnyChange(true); Game.renderAll(); },
+      log(msg, kind){ Log.add(String(msg||""), kind||"warn"); Game.renderLog(); Game.saveSilent(); }
+    };
+  })();
+  </script>
+</body>
+</html>
