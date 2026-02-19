@@ -19,7 +19,6 @@
     *{ box-sizing:border-box; }
     html,body{ height:100%; }
 
-    /* ✅ FIX SCROLL: não trava a página */
     body{
       margin:0;
       font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
@@ -263,6 +262,7 @@
         <button class="tab" data-tab="tab-companies">🏢 Empresas</button>
         <button class="tab" data-tab="tab-staff">👥 Equipe</button>
         <button class="tab" data-tab="tab-missions">🎯 Missões</button>
+        <button class="tab" data-tab="tab-rich">💎 Ranking</button>
         <button class="tab" data-tab="tab-stats">🏆 Stats</button>
         <button class="tab" data-tab="tab-log">🧾 Log</button>
       </div>
@@ -361,6 +361,27 @@
           </div>
           <div style="height:10px;"></div>
           <div class="list" id="uiMissions"></div>
+        </div>
+
+        <!-- TAB: RANKING -->
+        <div class="tabPane" id="tab-rich" style="display:none;">
+          <div class="note" style="margin-top:0;">
+            Top 10 dos mais ricos (simulado). ✅ Atualiza <b>somente quando o mês vira</b>.
+            Você entra quando seu <b>Patrimônio</b> bater o Top 10.
+          </div>
+
+          <div style="height:10px;"></div>
+
+          <div class="field">
+            <label>Seu nome no ranking</label>
+            <input id="inPlayerName" placeholder="Ex: Leonardo" />
+          </div>
+
+          <div style="height:10px;"></div>
+          <button class="btn secondary small" id="btnSetPlayerName">Salvar nome</button>
+
+          <div style="height:12px;"></div>
+          <div class="list" id="uiRanking"></div>
         </div>
 
         <!-- TAB: STATS -->
@@ -491,19 +512,19 @@
 
     // ========= CATÁLOGOS (FÁCIL DE EDITAR) =========
     const COMPANY_CATALOG = [
-  { id:"hotdog",      name:"Carrinho de Hot Dog",    desc:"Baratinho e constante.",              buyCost: 12000,     baseProfit: 2800,     maintenance: 900,      employeeSlots: 1,  employeeMonthlyCost: 1900, employeeProfitBonus: 1300 },
-  { id:"food",        name:"FoodTruck",              desc:"Comida Boa.",                          buyCost: 180000,    baseProfit: 18000,    maintenance: 7500,     employeeSlots: 3,  employeeMonthlyCost: 2400, employeeProfitBonus: 4200 },
-  { id:"salon",       name:"Salão de Beleza",        desc:"Boa margem todo mês.",                 buyCost: 65000,     baseProfit: 9000,     maintenance: 4500,     employeeSlots: 3,  employeeMonthlyCost: 2300, employeeProfitBonus: 3500 },
-  { id:"garage",      name:"Oficina Mecânica",       desc:"Conserto + manutenção.",               buyCost: 220000,    baseProfit: 26000,    maintenance: 12000,    employeeSlots: 4,  employeeMonthlyCost: 3200, employeeProfitBonus: 6500 },
-  { id:"market",      name:"Mercadinho",             desc:"Giro alto, lucro médio.",              buyCost: 380000,    baseProfit: 22000,    maintenance: 16000,    employeeSlots: 6,  employeeMonthlyCost: 2400, employeeProfitBonus: 4800 },
-  { id:"restaurant",  name:"Restaurante Médio",      desc:"Estrutura completa e boa clientela.",  buyCost: 850000,    baseProfit: 75000,    maintenance: 42000,    employeeSlots: 12, employeeMonthlyCost: 2500, employeeProfitBonus: 6500 },
-  { id:"farm",        name:"Fazenda",                desc:"Produção agrícola.",                   buyCost: 3500000,   baseProfit: 65000,    maintenance: 28000,    employeeSlots: 10, employeeMonthlyCost: 2600, employeeProfitBonus: 9000 },
-  { id:"gasstation",  name:"Posto de Combustível",   desc:"Alto giro e grande estrutura.",        buyCost: 4500000,   baseProfit: 180000,   maintenance: 95000,    employeeSlots: 15, employeeMonthlyCost: 2400, employeeProfitBonus: 12000 },
-  { id:"construction",name:"Construtora Regional",   desc:"Obras e contratos.",                   buyCost: 12000000,  baseProfit: 420000,   maintenance: 210000,   employeeSlots: 25, employeeMonthlyCost: 3500, employeeProfitBonus: 22000 },
-  { id:"factory",     name:"Fábrica de Alimentos",   desc:"Produção em escala industrial.",       buyCost: 28000000,  baseProfit: 950000,   maintenance: 480000,   employeeSlots: 40, employeeMonthlyCost: 3000, employeeProfitBonus: 35000 },
-  { id:"mall",        name:"Shopping Center",        desc:"Aluguéis e grande fluxo diário.",      buyCost: 120000000, baseProfit: 4500000,  maintenance: 2200000,  employeeSlots: 60, employeeMonthlyCost: 3200, employeeProfitBonus: 90000 },
-  { id:"bank",        name:"Banco Regional",         desc:"Serviços financeiros e crédito.",      buyCost: 350000000, baseProfit: 12000000, maintenance: 6000000,  employeeSlots: 80, employeeMonthlyCost: 5000, employeeProfitBonus: 150000 }
-];
+      { id:"hotdog",      name:"Carrinho de Hot Dog",    desc:"Baratinho e constante.",              buyCost: 12000,     baseProfit: 2800,     maintenance: 900,      employeeSlots: 1,  employeeMonthlyCost: 1900, employeeProfitBonus: 1300 },
+      { id:"food",        name:"FoodTruck",              desc:"Comida Boa.",                          buyCost: 180000,    baseProfit: 18000,    maintenance: 7500,     employeeSlots: 3,  employeeMonthlyCost: 2400, employeeProfitBonus: 4200 },
+      { id:"salon",       name:"Salão de Beleza",        desc:"Boa margem todo mês.",                 buyCost: 65000,     baseProfit: 9000,     maintenance: 4500,     employeeSlots: 3,  employeeMonthlyCost: 2300, employeeProfitBonus: 3500 },
+      { id:"garage",      name:"Oficina Mecânica",       desc:"Conserto + manutenção.",               buyCost: 220000,    baseProfit: 26000,    maintenance: 12000,    employeeSlots: 4,  employeeMonthlyCost: 3200, employeeProfitBonus: 6500 },
+      { id:"market",      name:"Mercadinho",             desc:"Giro alto, lucro médio.",              buyCost: 380000,    baseProfit: 22000,    maintenance: 16000,    employeeSlots: 6,  employeeMonthlyCost: 2400, employeeProfitBonus: 4800 },
+      { id:"restaurant",  name:"Restaurante Médio",      desc:"Estrutura completa e boa clientela.",  buyCost: 850000,    baseProfit: 75000,    maintenance: 42000,    employeeSlots: 12, employeeMonthlyCost: 2500, employeeProfitBonus: 6500 },
+      { id:"farm",        name:"Fazenda",                desc:"Produção agrícola.",                   buyCost: 3500000,   baseProfit: 65000,    maintenance: 28000,    employeeSlots: 10, employeeMonthlyCost: 2600, employeeProfitBonus: 9000 },
+      { id:"gasstation",  name:"Posto de Combustível",   desc:"Alto giro e grande estrutura.",        buyCost: 4500000,   baseProfit: 180000,   maintenance: 95000,    employeeSlots: 15, employeeMonthlyCost: 2400, employeeProfitBonus: 12000 },
+      { id:"construction",name:"Construtora Regional",   desc:"Obras e contratos.",                   buyCost: 12000000,  baseProfit: 420000,   maintenance: 210000,   employeeSlots: 25, employeeMonthlyCost: 3500, employeeProfitBonus: 22000 },
+      { id:"factory",     name:"Fábrica de Alimentos",   desc:"Produção em escala industrial.",       buyCost: 28000000,  baseProfit: 950000,   maintenance: 480000,   employeeSlots: 40, employeeMonthlyCost: 3000, employeeProfitBonus: 35000 },
+      { id:"mall",        name:"Shopping Center",        desc:"Aluguéis e grande fluxo diário.",      buyCost: 120000000, baseProfit: 4500000,  maintenance: 2200000,  employeeSlots: 60, employeeMonthlyCost: 3200, employeeProfitBonus: 90000 },
+      { id:"bank",        name:"Banco Regional",         desc:"Serviços financeiros e crédito.",      buyCost: 350000000, baseProfit: 12000000, maintenance: 6000000,  employeeSlots: 80, employeeMonthlyCost: 5000, employeeProfitBonus: 150000 }
+    ];
 
     const SHOP_CATALOG = [
       {
@@ -623,6 +644,112 @@
       load(){ try{ const raw = localStorage.getItem(CONFIG.SAVE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } },
       clear(){ try{ localStorage.removeItem(CONFIG.SAVE_KEY); }catch(e){} }
     };
+
+    // ========= RANKING DOS MAIS RICOS (ATUALIZA 1x POR MÊS) =========
+    const RichList = (function(){
+      const FIRST_NAMES = ["Miguel","Arthur","Gael","Heitor","Theo","Davi","Gabriel","Bernardo","Samuel","João","Lucas","Pedro","Enzo","Ravi","Noah","Benício","Guilherme","Matheus","Nicolas","Pietro","Lorenzo","Vitor","Felipe","Bryan","Caio","Levi","Daniel","Henrique","Rafael","Eduardo","Antônio","Vinícius","Murilo","Joaquim","Ian","Thiago","Bruno","Diego"];
+      const LAST_NAMES  = ["Almeida","Barbosa","Cardoso","Carvalho","Costa","Dias","Fernandes","Ferreira","Garcia","Gomes","Gonçalves","Lima","Martins","Melo","Mendes","Monteiro","Moraes","Moreira","Nascimento","Oliveira","Pereira","Ribeiro","Rocha","Santana","Santos","Silva","Souza","Teixeira","Vieira","Azevedo","Campos","Freitas","Machado"];
+
+      function randn(){
+        let u = 0, v = 0;
+        while(u === 0) u = Math.random();
+        while(v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      function genName(){
+        const fn = Util.randPick(FIRST_NAMES);
+        const ln = Util.randPick(LAST_NAMES);
+        return `${fn} ${ln}`;
+      }
+
+      function initialWealth(){
+        // 20bi .. 900bi
+        const min = 20e9, max = 900e9;
+        const t = Math.pow(Math.random(), 0.55);
+        return min + (max - min) * t;
+      }
+
+      function ensureInit(s){
+        if(!s.rich || typeof s.rich !== "object") s.rich = { seed:null, people:[] };
+        if(!s.rich.seed) s.rich.seed = Math.floor(Math.random()*1e9);
+        if(!Array.isArray(s.rich.people)) s.rich.people = [];
+
+        if(s.rich.people.length < 10){
+          const arr = [];
+          const used = new Set();
+          while(arr.length < 10){
+            const nm = genName();
+            if(used.has(nm)) continue;
+            used.add(nm);
+            const w = initialWealth();
+            arr.push({
+              id: "npc_" + arr.length + "_" + Math.floor(Math.random()*1e9),
+              name: nm,
+              wealth: w,
+              prevWealth: w,
+              risk: 0.7 + Math.random()*0.9 // 0.7..1.6
+            });
+          }
+          s.rich.people = arr;
+        }
+      }
+
+      // Simula UMA virada de mês (chamado apenas quando o mês vira)
+      function simulateOneMonth(s){
+        ensureInit(s);
+
+        const baseMu = 0.004;    // ~0.4% ao mês
+        const baseSigma = 0.03;  // ~3% ao mês
+
+        for(const p of s.rich.people){
+          p.prevWealth = Number(p.wealth || 0);
+
+          const sigma = baseSigma * (p.risk || 1);
+
+          // 2% chance de choque mensal (boom/crash)
+          let jump = 0;
+          if(Math.random() < 0.02){
+            if(Math.random() < 0.5){
+              jump = - (0.06 + Math.random()*0.12); // -6% a -18%
+            } else {
+              jump = + (0.04 + Math.random()*0.10); // +4% a +14%
+            }
+          }
+
+          const step = baseMu + (sigma * randn()) + jump;
+          const factor = Math.exp(step);
+          p.wealth = Math.max(2e9, (p.wealth || initialWealth()) * factor);
+        }
+      }
+
+      function buildTop10(s, playerWealth, playerName){
+        ensureInit(s);
+
+        const npc = s.rich.people.map(x => ({...x, isPlayer:false}));
+        npc.sort((a,b)=> b.wealth - a.wealth);
+
+        const tenth = npc[9]?.wealth ?? Infinity;
+        const qualifies = playerWealth >= tenth;
+
+        let list = npc.slice(0, 10);
+        if(qualifies){
+          list.push({
+            id:"player",
+            name: playerName || "Você",
+            wealth: playerWealth,
+            prevWealth: playerWealth, // não calcula delta do player
+            isPlayer:true
+          });
+          list.sort((a,b)=> b.wealth - a.wealth);
+          list = list.slice(0, 10);
+        }
+
+        return { qualifies, threshold: tenth, top10: list };
+      }
+
+      return { ensureInit, simulateOneMonth, buildTop10 };
+    })();
 
     // ========= REGRAS =========
     const Rules = {
@@ -823,7 +950,9 @@
           totalTaxPaid: s.totalTaxPaid,
           totalFinesPaid: s.totalFinesPaid,
           records: s.records,
-          bestHistory: s.bestHistory
+          bestHistory: s.bestHistory,
+          playerName: s.playerName,
+          rich: s.rich
         };
 
         const fresh = defaultState();
@@ -833,6 +962,8 @@
         fresh.totalFinesPaid = keep.totalFinesPaid;
         fresh.records = keep.records;
         fresh.bestHistory = keep.bestHistory;
+        fresh.playerName = keep.playerName;
+        fresh.rich = keep.rich;
 
         fresh.cash = 500 * keep.prestigeLevel;
 
@@ -854,6 +985,7 @@
         "btnClick","btnPrestige","btnSave","btnReset",
         "inDeposit","inWithdraw","btnDeposit","btnWithdraw",
         "uiCompanies","uiShop","uiStaff","uiMissions",
+        "uiRanking","inPlayerName","btnSetPlayerName",
         "uiLog","btnClearLog",
         "taxOverlay","taxMonthTitle","taxInfo","btnPayTax","btnEvade",
         "jailOverlay","jailInfo","btnJailOk",
@@ -890,7 +1022,6 @@
         isJailed: false,
         jailEndsAt: 0,
 
-        /* ✅ FIX BUG: trava para não rodar fechamento do mês várias vezes */
         taxPending: false,
 
         ownedCompanies: {},
@@ -920,10 +1051,14 @@
         noJailNow: 0,
 
         bestHistory: [],
-        log: []
+        log: [],
+
+        playerName: "Você",
+        rich: { seed:null, people:[] }
       };
 
       Missions.onMonthStart(s);
+      RichList.ensureInit(s);
       return s;
     }
 
@@ -976,6 +1111,12 @@
         s.prestigeLevel = Math.max(0, Number(s.prestigeLevel||0));
         s.taxPending = !!s.taxPending;
 
+        s.playerName = (typeof s.playerName === "string" && s.playerName.trim()) ? s.playerName.trim().slice(0, 24) : "Você";
+        if(!s.rich || typeof s.rich !== "object") s.rich = { seed:null, people:[] };
+        if(!Array.isArray(s.rich.people)) s.rich.people = [];
+        if(!s.rich.seed) s.rich.seed = Math.floor(Math.random()*1e9);
+        RichList.ensureInit(s);
+
         if(s.isJailed && Util.now() >= Number(s.jailEndsAt||0)){
           s.isJailed = false;
           s.jailEndsAt = 0;
@@ -1004,6 +1145,11 @@
             const target = btn.getAttribute("data-tab");
             UI.tabButtons.forEach(b=>b.classList.toggle("active", b===btn));
             UI.tabPanes.forEach(p=> p.style.display = (p.id===target) ? "" : "none");
+
+            if(target === "tab-rich"){
+              UI.inPlayerName.value = this.state.playerName || "Você";
+              this.renderRanking();
+            }
           });
         });
 
@@ -1012,6 +1158,16 @@
 
         UI.btnDeposit.addEventListener("click", ()=>{ const v = Util.parseMoney(UI.inDeposit.value); UI.inDeposit.value=""; this.deposit(v); });
         UI.btnWithdraw.addEventListener("click", ()=>{ const v = Util.parseMoney(UI.inWithdraw.value); UI.inWithdraw.value=""; this.withdraw(v); });
+
+        UI.btnSetPlayerName.addEventListener("click", ()=>{
+          const name = String(UI.inPlayerName.value || "").trim().slice(0, 24);
+          if(!name) return this.toast("Digite um nome válido.", "warn");
+          this.state.playerName = name;
+          Log.add(`💎 Nome do ranking definido: ${name}.`, "good");
+          this.onAnyChange(true);
+          this.renderRanking();
+          this.renderLog();
+        });
 
         UI.btnSave.addEventListener("click", ()=> this.saveNow());
         UI.btnReset.addEventListener("click", ()=> this.reset());
@@ -1096,7 +1252,7 @@
       doClick(times){
         const s = this.state;
         if(s.isJailed) return;
-        if(s.taxPending) return; // ✅ enquanto imposto está aberto, não deixa “farmar” fechamento bugado
+        if(s.taxPending) return;
         const eff = Rules.perClickEffective(s);
         const gain = eff * times;
 
@@ -1262,8 +1418,6 @@
 
       payTax(){
         const s = this.state;
-
-        // ✅ destrava fechamento do mês (resolve bug do dinheiro infinito)
         s.taxPending = false;
 
         const taxable = this.monthEarningsForTax(s);
@@ -1291,8 +1445,6 @@
 
       evadeTax(){
         const s = this.state;
-
-        // ✅ destrava fechamento do mês (resolve bug do dinheiro infinito)
         s.taxPending = false;
 
         const taxable = this.monthEarningsForTax(s);
@@ -1351,8 +1503,13 @@
           `Você não pode clicar, investir, comprar upgrades ou gerenciar empresas.`;
       },
 
+      // ✅ Aqui é onde o mês "vira" de verdade no seu jogo.
+      // Vamos atualizar o ranking EXATAMENTE aqui (1 vez por mês).
       advanceMonth(){
         const s = this.state;
+
+        // ✅ ranking dos ricos muda UMA vez por mês
+        RichList.simulateOneMonth(s);
 
         if(!s.isJailed){
           Stats.onMonthNoJail(s);
@@ -1373,12 +1530,11 @@
         Missions.onMonthStart(s);
       },
 
-      // ✅ FIX BUG PRINCIPAL: fecha o mês só UMA vez
       onMonthClose(){
         const s = this.state;
 
-        if(s.taxPending) return;   // já fechou esse mês
-        s.taxPending = true;       // trava fechamento até pagar/sonegar
+        if(s.taxPending) return;
+        s.taxPending = true;
 
         const interest = s.invested * CONFIG.INVEST_MONTHLY_RATE;
         if(interest > 0){
@@ -1438,21 +1594,18 @@
             s.jailEndsAt = 0;
             UI.jailOverlay.classList.remove("show");
             Log.add("✅ Você foi solto.", "good");
-            this.advanceMonth();
+            this.advanceMonth(); // aqui também vira mês, então ranking muda 1x
             this.onAnyChange(true);
             this.renderAll();
           }
           return;
         }
 
-        // auto-click
         this.autoClickTick();
 
-        // relógio mês
         const left = Math.max(0, Math.ceil((s.monthEndsAt - now)/1000));
         UI.badgeClock.textContent = s.taxPending ? "🧾 Imposto..." : `⏱️ ${Util.pad2(Math.floor(left/60))}:${Util.pad2(left%60)}`;
 
-        // ✅ Se imposto já está pendente, NÃO fecha mês novamente
         if(!s.taxPending && now >= s.monthEndsAt){
           this.onMonthClose();
           this.renderAll();
@@ -1462,7 +1615,7 @@
       autoClickAcc: 0,
       autoClickTick(){
         const s = this.state;
-        if(s.taxPending) return; // ✅ evita auto-click durante imposto pendente
+        if(s.taxPending) return;
         const cps = Rules.autoClicksPerSecond(s);
         if(cps <= 0) return;
 
@@ -1480,6 +1633,7 @@
         this.renderCompanies();
         this.renderStaff();
         this.renderMissions();
+        this.renderRanking();
         this.renderStatsTab();
         this.renderLog();
         this.renderChart();
@@ -1523,6 +1677,56 @@
           `Prestígio: seu patrimônio <b>${Util.money(worth)}</b> / objetivo <b>${Util.money(target)}</b> ` +
           `${can ? `<span class="tag good">PRONTO</span>` : `<span class="tag warn">FALTANDO</span>`}<br>` +
           `<b>1 mês = 1 min</b>. No fim do mês: pagar imposto ou tentar sonegar. Se for pego: preso + multa.`;
+      },
+
+      renderRanking(){
+        const s = this.state;
+        if(!UI.uiRanking) return;
+
+        const isOpen = UI.tabPanes.some(p => p.id === "tab-rich" && p.style.display !== "none");
+        if(!isOpen) return;
+
+        const playerWealth = Economy.netWorth(s);
+        const playerName = s.playerName || "Você";
+
+        const r = RichList.buildTop10(s, playerWealth, playerName);
+
+        const need = Math.max(0, (r.threshold || 0) - playerWealth);
+        const headerPill = r.qualifies
+          ? `<span class="pill good">Você está no Top 10 ✅</span>`
+          : `<span class="pill warn">Faltam <b>${Util.money(need)}</b> para entrar</span>`;
+
+        UI.uiRanking.innerHTML = `
+          <div class="stat">
+            <div class="k">Seu patrimônio</div>
+            <div class="v">${Util.money(playerWealth)}</div>
+            <div class="pillRow">
+              ${headerPill}
+              <span class="pill warn">Corte do Top 10: <b>${Util.money(r.threshold || 0)}</b></span>
+              <span class="pill warn">Atualiza: <b>na virada do mês</b></span>
+            </div>
+          </div>
+          ${r.top10.map((p, idx)=>{
+            const rank = idx + 1;
+            const delta = p.isPlayer ? 0 : ((p.wealth ?? 0) - (p.prevWealth ?? 0));
+            const deltaKind = delta >= 0 ? "good" : "bad";
+            const deltaTxt = p.isPlayer ? "—" : (delta===0 ? "—" : (delta>0 ? `+${Util.money(delta)}` : `-${Util.money(Math.abs(delta))}`));
+            const whoTag = p.isPlayer ? `<span class="tag good">VOCÊ</span>` : `<span class="tag warn">NPC</span>`;
+            return `
+              <div class="itemCard">
+                <div class="left">
+                  <div class="name">#${rank} — ${Util.esc(p.name)} ${whoTag}</div>
+                  <div class="desc">Patrimônio: <b>${Util.money(p.wealth)}</b></div>
+                  <div class="pillRow">
+                    <span class="pill ${p.isPlayer ? "warn" : deltaKind}">Variação (mês): <b>${deltaTxt}</b></span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        `;
+
+        this.saveSilent();
       },
 
       renderShop(){
@@ -1782,4 +1986,3 @@
   </script>
 </body>
 </html>
-
