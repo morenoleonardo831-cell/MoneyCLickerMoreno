@@ -17,15 +17,9 @@
       --radius: 18px;
     }
     *{ box-sizing:border-box; }
+    html,body{ height:100%; }
 
-    /* ✅ FIX SCROLL (principal correção) */
-    html,body{
-      min-height:100%;
-      height:auto;
-      overflow-y:auto;
-      overscroll-behavior-y:auto;
-    }
-
+    /* ✅ FIX SCROLL: não trava a página */
     body{
       margin:0;
       font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
@@ -35,9 +29,9 @@
         radial-gradient(900px 700px at 90% 20%, rgba(6,182,212,.30), transparent 55%),
         radial-gradient(1000px 800px at 60% 90%, rgba(251,113,133,.22), transparent 55%),
         linear-gradient(180deg, var(--bg1), var(--bg2));
-      display:flex;
-      justify-content:center;
-      align-items:flex-start; /* ✅ evita esticar e travar altura */
+      overflow-y:auto;
+      -webkit-overflow-scrolling: touch;
+      display:block;
       padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
     }
 
@@ -53,10 +47,10 @@
 
     .app{
       width:min(1180px,100%);
+      margin:0 auto;
       display:grid;
       gap:14px;
       grid-template-columns: 1.25fr .75fr;
-      align-items:start; /* ✅ evita esticar cards */
     }
     @media (max-width: 980px){ .app{ grid-template-columns:1fr; } }
 
@@ -73,7 +67,7 @@
       border-bottom:1px solid var(--stroke);
       background: linear-gradient(90deg, rgba(124,58,237,.22), rgba(6,182,212,.10));
     }
-    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.3px; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.3px; flex-wrap:wrap; }
     .badge{
       font-size:12px; color:rgba(255,255,255,.92);
       background: rgba(0,0,0,.25);
@@ -107,6 +101,7 @@
 
     .grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; }
     @media (max-width: 560px){ .grid{ grid-template-columns:1fr; } }
+
     .stat{
       background: rgba(255,255,255,.07);
       border:1px solid rgba(255,255,255,.12);
@@ -144,7 +139,9 @@
 
     .row{ display:flex; gap:10px; flex-wrap:wrap; }
     .row > *{ flex:1; min-width:150px; }
+
     .note{ margin-top:10px; font-size:12px; color: rgba(255,255,255,.78); line-height:1.35; }
+
     .field{
       background: rgba(255,255,255,.07);
       border: 1px solid rgba(255,255,255,.12);
@@ -232,7 +229,14 @@
     .modal h3{ margin: 4px 0 8px; }
     .muted{ color: rgba(255,255,255,.72); font-size:13px; }
 
-    canvas{ width:100%; height:160px; display:block; border-radius:14px; background: rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.12); }
+    canvas{
+      width:100%;
+      height:160px;
+      display:block;
+      border-radius:14px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.12);
+    }
   </style>
 </head>
 
@@ -302,7 +306,7 @@
           </div>
         </div>
 
-        <!-- TAB: UPGRADES (SHOP) -->
+        <!-- TAB: UPGRADES -->
         <div class="tabPane" id="tab-upgrades" style="display:none;">
           <div class="note" style="margin-top:0;">
             Aqui é a loja de upgrades (clique, auto-click, empresas, imposto e “seguro fiscal”).
@@ -359,7 +363,7 @@
           <div class="list" id="uiMissions"></div>
         </div>
 
-        <!-- TAB: STATS/RECORDES -->
+        <!-- TAB: STATS -->
         <div class="tabPane" id="tab-stats" style="display:none;">
           <div class="grid">
             <div class="stat"><div class="k">Maior Saldo já atingido</div><div class="v" id="uiRecMaxCash">R$ 0,00</div></div>
@@ -384,7 +388,7 @@
       </div>
     </section>
 
-    <!-- LATERAL (STATUS) -->
+    <!-- LATERAL -->
     <section class="card">
       <div class="header">
         <div class="brand"><span style="font-size:18px;">📊</span><span>Status</span></div>
@@ -464,53 +468,37 @@
       TICK_MS: 200,
       MONTH_SECONDS: 60,
 
-      // Imposto/sonegação base (pode ser modificado por upgrades/equipe/eventos)
       TAX_RATE_BASE: 0.15,
       EVADE_CATCH_BASE: 0.30,
       JAIL_SECONDS: 60,
       FINE_RATE_ON_CASH: 0.40,
 
-      // Investimento
       INVEST_MONTHLY_RATE: 0.01,
 
-      // Clique base (sem prestígio)
       CLICK_START: 1,
-      CLICK_MAX_BASE: 5000,          // teto do "clique base"
+      CLICK_MAX_BASE: 5000,
       CLICK_UP_BASE_COST: 120,
       CLICK_UP_COST_GROWTH: 1.45,
       CLICK_UP_MULT: 1.25,
 
-      // Prestígio
-      PRESTIGE_START_TARGET: 1_000_000,   // primeiro prestígio
-      PRESTIGE_TARGET_GROWTH: 2.0,        // objetivo dobra a cada prestígio
-      PRESTIGE_MULT_PER_LEVEL: 0.20,      // +20% por prestígio
-      PRESTIGE_KEEP_STATS: true,
+      PRESTIGE_START_TARGET: 1_000_000,
+      PRESTIGE_TARGET_GROWTH: 2.0,
+      PRESTIGE_MULT_PER_LEVEL: 0.20,
 
-      // Valor estimado de empresa (para patrimônio)
       COMPANY_VALUE_MULT: 0.75,
-
-      // Auto-save
       AUTOSAVE_SECONDS: 20
     };
 
     // ========= CATÁLOGOS (FÁCIL DE EDITAR) =========
     const COMPANY_CATALOG = [
-  { id:"hotdog", name:"Carrinho de Hot Dog", desc:"Baratinho e constante.", buyCost: 500, baseProfit: 120, maintenance: 20, employeeSlots: 1, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
+      { id:"hotdog", name:"Carrinho de Hot Dog", desc:"Baratinho e constante.", buyCost: 500, baseProfit: 120, maintenance: 20, employeeSlots: 1, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
+      { id:"food",   name:"FoodTruck",          desc:"Comida Boa.",            buyCost: 1500, baseProfit: 520, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
+      { id:"salon",  name:"Salão de Beleza",    desc:"Boa margem todo mês.",   buyCost: 3500, baseProfit: 650, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 160, employeeProfitBonus: 180 },
+      { id:"garage", name:"Oficina Mecânica",   desc:"Conserto + manutenção.", buyCost: 12000, baseProfit: 2100, maintenance: 480, employeeSlots: 3, employeeMonthlyCost: 420, employeeProfitBonus: 520 },
+      { id:"market", name:"Mercadinho",         desc:"Giro alto, lucro médio.", buyCost: 45000, baseProfit: 7800, maintenance: 1700, employeeSlots: 6, employeeMonthlyCost: 950, employeeProfitBonus: 1100 },
+      { id:"farm",   name:"Fazenda",            desc:"Fazenda",                buyCost: 1450000, baseProfit: 17800, maintenance: 3700, employeeSlots: 16, employeeMonthlyCost: 1950, employeeProfitBonus: 11100 }
+    ];
 
-  { id:"Food", name:"FoodTruck", desc:"Comida Boa.", buyCost: 1500, baseProfit: 520, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 35, employeeProfitBonus: 35 },
-
-  { id:"salon", name:"Salão de Beleza", desc:"Boa margem todo mês.", buyCost: 3500, baseProfit: 650, maintenance: 120, employeeSlots: 2, employeeMonthlyCost: 160, employeeProfitBonus: 180 },
-
-  { id:"garage", name:"Oficina Mecânica", desc:"Conserto + manutenção.", buyCost: 12000, baseProfit: 2100, maintenance: 480, employeeSlots: 3, employeeMonthlyCost: 420, employeeProfitBonus: 520 },
-
-  { id:"market", name:"Mercadinho", desc:"Giro alto, lucro médio.", buyCost: 45000, baseProfit: 7800, maintenance: 1700, employeeSlots: 6, employeeMonthlyCost: 950, employeeProfitBonus: 1100 },
-
-  { id:"Farm", name:"Fazenda", desc:"Fazenda", buyCost: 1450000, baseProfit: 17800, maintenance: 3700, employeeSlots: 16, employeeMonthlyCost: 1950, employeeProfitBonus: 11100 }
-];
-
-
-    // Loja de upgrades (dá pra adicionar novos itens aqui)
-    // level: quantos comprou
     const SHOP_CATALOG = [
       {
         id:"clickUpgrade",
@@ -583,104 +571,28 @@
       }
     ];
 
-    // Equipe (contrata e paga mensalidade; pode vender/desligar a qualquer momento)
     const STAFF_CATALOG = [
-      {
-        id:"contador",
-        name:"📒 Contador",
-        desc:"-2% imposto e -3% chance de ser pego.",
-        monthlyCost: 180,
-        onCalc: (mods) => { mods.taxRate -= 0.02; mods.catchChance -= 0.03; }
-      },
-      {
-        id:"advogado",
-        name:"⚖️ Advogado",
-        desc:"-50% tempo preso e -10% na multa.",
-        monthlyCost: 260,
-        onCalc: (mods) => { mods.jailMult *= 0.5; mods.fineMult *= 0.9; }
-      },
-      {
-        id:"gerente",
-        name:"🧠 Gerente",
-        desc:"+10% lucro das empresas.",
-        monthlyCost: 220,
-        onCalc: (mods) => { mods.companyProfitMult *= 1.10; }
-      }
+      { id:"contador", name:"📒 Contador", desc:"-2% imposto e -3% chance de ser pego.", monthlyCost: 180,
+        onCalc: (mods) => { mods.taxRate -= 0.02; mods.catchChance -= 0.03; } },
+      { id:"advogado", name:"⚖️ Advogado", desc:"-50% tempo preso e -10% na multa.", monthlyCost: 260,
+        onCalc: (mods) => { mods.jailMult *= 0.5; mods.fineMult *= 0.9; } },
+      { id:"gerente", name:"🧠 Gerente", desc:"+10% lucro das empresas.", monthlyCost: 220,
+        onCalc: (mods) => { mods.companyProfitMult *= 1.10; } }
     ];
 
-    // Eventos mensais (um por mês)
     const EVENT_CATALOG = [
-      {
-        id:"boom",
-        name:"📈 Boom de Vendas",
-        desc:"+20% lucro das empresas este mês.",
-        applyMonth: (mods) => { mods.companyProfitMult *= 1.20; }
-      },
-      {
-        id:"recession",
-        name:"📉 Recessão",
-        desc:"-15% lucro das empresas este mês.",
-        applyMonth: (mods) => { mods.companyProfitMult *= 0.85; }
-      },
-      {
-        id:"fiscStrong",
-        name:"🚨 Fiscalização Forte",
-        desc:"+15% chance de ser pego este mês.",
-        applyMonth: (mods) => { mods.catchChance += 0.15; }
-      },
-      {
-        id:"taxBreak",
-        name:"🎁 Alívio Fiscal",
-        desc:"-3% imposto este mês.",
-        applyMonth: (mods) => { mods.taxRate -= 0.03; }
-      },
-      {
-        id:"clickFrenzy",
-        name:"⚡ Frenesi de Cliques",
-        desc:"+30% no clique efetivo este mês.",
-        applyMonth: (mods) => { mods.clickMult *= 1.30; }
-      }
+      { id:"boom", name:"📈 Boom de Vendas", desc:"+20% lucro das empresas este mês.", applyMonth: (mods) => { mods.companyProfitMult *= 1.20; } },
+      { id:"recession", name:"📉 Recessão", desc:"-15% lucro das empresas este mês.", applyMonth: (mods) => { mods.companyProfitMult *= 0.85; } },
+      { id:"fiscStrong", name:"🚨 Fiscalização Forte", desc:"+15% chance de ser pego este mês.", applyMonth: (mods) => { mods.catchChance += 0.15; } },
+      { id:"taxBreak", name:"🎁 Alívio Fiscal", desc:"-3% imposto este mês.", applyMonth: (mods) => { mods.taxRate -= 0.03; } },
+      { id:"clickFrenzy", name:"⚡ Frenesi de Cliques", desc:"+30% no clique efetivo este mês.", applyMonth: (mods) => { mods.clickMult *= 1.30; } }
     ];
 
-    // Missões (fácil de adicionar)
-    // type: "monthly" reseta todo mês; "weekly" reseta a cada 7 meses
     const MISSION_CATALOG = [
-      {
-        id:"m_clicks",
-        type:"monthly",
-        name:"👆 Cliqueiro",
-        desc:"Faça 250 cliques no mês.",
-        goal: 250,
-        progress: s => s.mission.monthClicks,
-        reward: { cash: 1200 },
-      },
-      {
-        id:"m_tax",
-        type:"monthly",
-        name:"🧾 Cidadão",
-        desc:"Pague o imposto (não sonegue) este mês.",
-        goal: 1,
-        progress: s => (s.mission.paidTaxThisMonth ? 1 : 0),
-        reward: { cash: 900 },
-      },
-      {
-        id:"w_company",
-        type:"weekly",
-        name:"🏢 Expansão",
-        desc:"Compre 1 empresa em até 7 meses.",
-        goal: 1,
-        progress: s => s.mission.weekCompaniesBought,
-        reward: { cash: 6000 },
-      },
-      {
-        id:"w_nojail",
-        type:"weekly",
-        name:"😇 Sem cadeia",
-        desc:"Passe 7 meses sem ser preso.",
-        goal: 7,
-        progress: s => s.mission.weekNoJailMonths,
-        reward: { cash: 8000 },
-      }
+      { id:"m_clicks", type:"monthly", name:"👆 Cliqueiro", desc:"Faça 250 cliques no mês.", goal: 250, progress: s => s.mission.monthClicks, reward: { cash: 1200 } },
+      { id:"m_tax", type:"monthly", name:"🧾 Cidadão", desc:"Pague o imposto (não sonegue) este mês.", goal: 1, progress: s => (s.mission.paidTaxThisMonth ? 1 : 0), reward: { cash: 900 } },
+      { id:"w_company", type:"weekly", name:"🏢 Expansão", desc:"Compre 1 empresa em até 7 meses.", goal: 1, progress: s => s.mission.weekCompaniesBought, reward: { cash: 6000 } },
+      { id:"w_nojail", type:"weekly", name:"😇 Sem cadeia", desc:"Passe 7 meses sem ser preso.", goal: 7, progress: s => s.mission.weekNoJailMonths, reward: { cash: 8000 } }
     ];
 
     // ========= UTIL / STORAGE =========
@@ -708,9 +620,7 @@
 
     // ========= REGRAS =========
     const Rules = {
-      prestigeMult(s){
-        return 1 + (s.prestigeLevel * CONFIG.PRESTIGE_MULT_PER_LEVEL);
-      },
+      prestigeMult(s){ return 1 + (s.prestigeLevel * CONFIG.PRESTIGE_MULT_PER_LEVEL); },
       monthMods(s){
         const mods = {
           taxRate: CONFIG.TAX_RATE_BASE,
@@ -771,32 +681,21 @@
       }
     };
 
-    // ========= STATS / RECORDES =========
+    // ========= STATS =========
     const Stats = {
-      bumpRecordMaxCash(s){
-        if(s.cash > s.records.maxCash) s.records.maxCash = s.cash;
-      },
-      bumpRecordMaxWorth(s){
-        const w = Economy.netWorth(s);
-        if(w > s.records.maxWorth) s.records.maxWorth = w;
-      },
-      bumpRecordMaxClickBase(s){
-        if(s.perClickBase > s.records.maxClickBase) s.records.maxClickBase = s.perClickBase;
-      },
+      bumpRecordMaxCash(s){ if(s.cash > s.records.maxCash) s.records.maxCash = s.cash; },
+      bumpRecordMaxWorth(s){ const w = Economy.netWorth(s); if(w > s.records.maxWorth) s.records.maxWorth = w; },
+      bumpRecordMaxClickBase(s){ if(s.perClickBase > s.records.maxClickBase) s.records.maxClickBase = s.perClickBase; },
       onPaidTax(s){
         s.taxStreakNow += 1;
         if(s.taxStreakNow > s.records.bestTaxStreak) s.records.bestTaxStreak = s.taxStreakNow;
       },
-      onEvadedOrFailedTax(s){
-        s.taxStreakNow = 0;
-      },
+      onEvadedOrFailedTax(s){ s.taxStreakNow = 0; },
       onMonthNoJail(s){
         s.noJailNow += 1;
         if(s.noJailNow > s.records.bestNoJail) s.records.bestNoJail = s.noJailNow;
       },
-      onJailed(s){
-        s.noJailNow = 0;
-      }
+      onJailed(s){ s.noJailNow = 0; }
     };
 
     // ========= ECONOMIA =========
@@ -838,9 +737,7 @@
         }
         return total;
       },
-      netWorth(s){
-        return s.cash + s.invested + Economy.companyValueEstimate(s);
-      }
+      netWorth(s){ return s.cash + s.invested + Economy.companyValueEstimate(s); }
     };
 
     // ========= SHOP =========
@@ -855,7 +752,6 @@
         if(!it.canBuy(s)) return Game.toast("Não dá pra comprar agora.", "warn");
         const cost = it.cost(s);
         if(s.cash < cost) return Game.toast("Saldo insuficiente.", "bad");
-
         it.apply(s);
         Game.onAnyChange();
       }
@@ -876,9 +772,7 @@
       onMonthStart(s){
         s.currentEventId = Util.randPick(EVENT_CATALOG).id;
         Missions.resetMonthly(s);
-        if(((s.month-1) % 7) === 0){
-          Missions.resetWeekly(s);
-        }
+        if(((s.month-1) % 7) === 0) Missions.resetWeekly(s);
       },
       tryClaim(id){
         const s = Game.state;
@@ -892,7 +786,6 @@
         if(prog < m.goal) return Game.toast("Ainda não completou.", "warn");
 
         claimedMap[id] = true;
-
         if(m.reward?.cash){
           s.cash += m.reward.cash;
           s.totalEarned += m.reward.cash;
@@ -900,19 +793,14 @@
         } else {
           Log.add(`🎯 Missão concluída!`, "good");
         }
-
-        Game.onAnyChange();
+        Game.onAnyChange(true);
       }
     };
 
     // ========= PRESTÍGIO =========
     const Prestige = {
-      targetWorth(s){
-        return Math.round(CONFIG.PRESTIGE_START_TARGET * Math.pow(CONFIG.PRESTIGE_TARGET_GROWTH, s.prestigeLevel));
-      },
-      canPrestige(s){
-        return Economy.netWorth(s) >= Prestige.targetWorth(s);
-      },
+      targetWorth(s){ return Math.round(CONFIG.PRESTIGE_START_TARGET * Math.pow(CONFIG.PRESTIGE_TARGET_GROWTH, s.prestigeLevel)); },
+      canPrestige(s){ return Economy.netWorth(s) >= Prestige.targetWorth(s); },
       preview(s){
         const t = Prestige.targetWorth(s);
         const w = Economy.netWorth(s);
@@ -929,7 +817,7 @@
           totalTaxPaid: s.totalTaxPaid,
           totalFinesPaid: s.totalFinesPaid,
           records: s.records,
-          bestHistory: s.bestHistory,
+          bestHistory: s.bestHistory
         };
 
         const fresh = defaultState();
@@ -946,6 +834,7 @@
         Log.add(`✨ Prestígio feito! Agora Prestígio ${fresh.prestigeLevel} (x${Rules.prestigeMult(fresh).toFixed(2)}).`, "good");
         Missions.onMonthStart(Game.state);
         Game.onAnyChange(true);
+        Game.renderAll();
       }
     };
 
@@ -984,21 +873,19 @@
         month: 1,
         cash: 0,
         invested: 0,
+
         perClickBase: CONFIG.CLICK_START,
 
-        upg: {
-          clickLevel: 1,
-          autoClickLevel: 0,
-          companyBoostLevel: 0,
-          taxReliefLevel: 0,
-          fiscalShieldLevel: 0
-        },
-
+        upg: { clickLevel: 1, autoClickLevel: 0, companyBoostLevel: 0, taxReliefLevel: 0, fiscalShieldLevel: 0 },
         prestigeLevel: 0,
 
         monthEndsAt: Util.now() + CONFIG.MONTH_SECONDS*1000,
+
         isJailed: false,
         jailEndsAt: 0,
+
+        /* ✅ FIX BUG: trava para não rodar fechamento do mês várias vezes */
+        taxPending: false,
 
         ownedCompanies: {},
         staffOwned: { contador:false, advogado:false, gerente:false },
@@ -1016,20 +903,13 @@
         mission: {
           monthClicks: 0,
           paidTaxThisMonth: false,
-          monthStartAt: 1,
           monthlyClaimed: {},
           weekCompaniesBought: 0,
           weekNoJailMonths: 0,
           weeklyClaimed: {}
         },
 
-        records: {
-          maxCash: 0,
-          maxWorth: 0,
-          maxClickBase: CONFIG.CLICK_START,
-          bestTaxStreak: 0,
-          bestNoJail: 0
-        },
+        records: { maxCash: 0, maxWorth: 0, maxClickBase: CONFIG.CLICK_START, bestTaxStreak: 0, bestNoJail: 0 },
         taxStreakNow: 0,
         noJailNow: 0,
 
@@ -1088,6 +968,7 @@
 
         s.perClickBase = Util.clamp(Number(s.perClickBase||CONFIG.CLICK_START), 1, CONFIG.CLICK_MAX_BASE);
         s.prestigeLevel = Math.max(0, Number(s.prestigeLevel||0));
+        s.taxPending = !!s.taxPending;
 
         if(s.isJailed && Util.now() >= Number(s.jailEndsAt||0)){
           s.isJailed = false;
@@ -1132,8 +1013,8 @@
         UI.btnClearLog.addEventListener("click", ()=>{
           this.state.log = [];
           Log.add("🧹 Log limpo.", "warn");
-          this.onAnyChange();
-          this.renderLog();
+          this.onAnyChange(true);
+          this.renderAll();
         });
 
         UI.btnPayTax.addEventListener("click", ()=> this.payTax());
@@ -1178,7 +1059,6 @@
         UI.btnPrestigeConfirm.addEventListener("click", ()=>{
           UI.prestigeOverlay.classList.remove("show");
           Prestige.doPrestige(this.state);
-          this.renderAll();
         });
       },
 
@@ -1210,6 +1090,7 @@
       doClick(times){
         const s = this.state;
         if(s.isJailed) return;
+        if(s.taxPending) return; // ✅ enquanto imposto está aberto, não deixa “farmar” fechamento bugado
         const eff = Rules.perClickEffective(s);
         const gain = eff * times;
 
@@ -1219,15 +1100,13 @@
 
         s.mission.monthClicks += times;
 
-        Stats.bumpRecordMaxCash(s);
-        Stats.bumpRecordMaxWorth(s);
-
         this.renderQuick();
       },
 
       deposit(amount){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode investir.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         if(amount <= 0) return;
         if(amount > s.cash) return this.toast("Saldo insuficiente.", "bad");
         s.cash -= amount;
@@ -1236,9 +1115,11 @@
         this.onAnyChange(true);
         this.renderAll();
       },
+
       withdraw(amount){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode resgatar.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         if(amount <= 0) return;
         if(amount > s.invested) return this.toast("Investimento insuficiente.", "bad");
         s.invested -= amount;
@@ -1250,14 +1131,14 @@
 
       staffMonthlyCost(s){
         let sum = 0;
-        for(const it of STAFF_CATALOG){
-          if(s.staffOwned[it.id]) sum += it.monthlyCost;
-        }
+        for(const it of STAFF_CATALOG) if(s.staffOwned[it.id]) sum += it.monthlyCost;
         return sum;
       },
+
       toggleStaff(id){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode mexer na equipe.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         const it = STAFF_CATALOG.find(x=>x.id===id);
         if(!it) return;
 
@@ -1270,6 +1151,7 @@
       buyCompany(id){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode comprar empresa.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         const c = COMPANY_CATALOG.find(x=>x.id===id);
         if(!c) return;
         if(s.ownedCompanies[id]) return this.toast("Você já tem essa empresa.", "warn");
@@ -1278,15 +1160,15 @@
         s.cash -= c.buyCost;
         s.ownedCompanies[id] = { level: 1, employees: 0 };
         Log.add(`🏢 Comprou: ${c.name} por ${Util.money(c.buyCost)}.`, "good");
-
         s.mission.weekCompaniesBought += 1;
-
         this.onAnyChange(true);
         this.renderAll();
       },
+
       sellCompany(id){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode vender empresa.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         const c = COMPANY_CATALOG.find(x=>x.id===id);
         if(!c || !s.ownedCompanies[id]) return;
 
@@ -1297,15 +1179,16 @@
         this.onAnyChange(true);
         this.renderAll();
       },
+
       upgradeCompany(id){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode dar upgrade.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         const c = COMPANY_CATALOG.find(x=>x.id===id);
         if(!c || !s.ownedCompanies[id]) return;
 
         const oc = s.ownedCompanies[id];
-        const max = 10;
-        if(oc.level >= max) return this.toast("🚀 Nível máximo.", "warn");
+        if(oc.level >= 10) return this.toast("🚀 Nível máximo.", "warn");
 
         const cost = Math.round(c.buyCost * 0.35 * oc.level);
         if(s.cash < cost) return this.toast("Saldo insuficiente.", "bad");
@@ -1316,9 +1199,11 @@
         this.onAnyChange(true);
         this.renderAll();
       },
+
       hireEmployee(id){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode contratar.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         const c = COMPANY_CATALOG.find(x=>x.id===id);
         if(!c || !s.ownedCompanies[id]) return;
 
@@ -1330,9 +1215,11 @@
         this.onAnyChange(true);
         this.renderAll();
       },
+
       fireEmployee(id){
         const s = this.state;
         if(s.isJailed) return this.toast("🚫 Preso: não pode demitir.", "bad");
+        if(s.taxPending) return this.toast("🧾 Resolva o imposto do mês primeiro.", "warn");
         const c = COMPANY_CATALOG.find(x=>x.id===id);
         if(!c || !s.ownedCompanies[id]) return;
 
@@ -1369,6 +1256,10 @@
 
       payTax(){
         const s = this.state;
+
+        // ✅ destrava fechamento do mês (resolve bug do dinheiro infinito)
+        s.taxPending = false;
+
         const taxable = this.monthEarningsForTax(s);
         const tax = taxable * Rules.taxRate(s);
 
@@ -1394,6 +1285,10 @@
 
       evadeTax(){
         const s = this.state;
+
+        // ✅ destrava fechamento do mês (resolve bug do dinheiro infinito)
+        s.taxPending = false;
+
         const taxable = this.monthEarningsForTax(s);
         const tax = taxable * Rules.taxRate(s);
 
@@ -1472,8 +1367,12 @@
         Missions.onMonthStart(s);
       },
 
+      // ✅ FIX BUG PRINCIPAL: fecha o mês só UMA vez
       onMonthClose(){
         const s = this.state;
+
+        if(s.taxPending) return;   // já fechou esse mês
+        s.taxPending = true;       // trava fechamento até pagar/sonegar
 
         const interest = s.invested * CONFIG.INVEST_MONTHLY_RATE;
         if(interest > 0){
@@ -1489,10 +1388,7 @@
         if(totals.count > 0){
           s.cash += totals.net;
           s.monthCompanyNetEarnings += totals.net;
-
-          if(totals.net > 0){
-            s.totalEarned += totals.net;
-          }
+          if(totals.net > 0) s.totalEarned += totals.net;
           Log.add(`🏢 Empresas — Líquido: ${Util.money(totals.net)}.`, totals.net >= 0 ? "good":"bad");
         }
 
@@ -1505,6 +1401,7 @@
         Stats.bumpRecordMaxWorth(s);
 
         this.showTaxModal();
+        this.onAnyChange(true);
       },
 
       openPrestige(){
@@ -1512,16 +1409,14 @@
         const p = Prestige.preview(s);
         const can = Prestige.canPrestige(s);
 
-        const msg =
+        UI.prestigeInfo.innerHTML =
           `Seu patrimônio: <b>${Util.money(p.w)}</b><br>` +
           `Objetivo: <b>${Util.money(p.t)}</b><br><br>` +
           `Após o prestígio: <b>Prestígio ${p.nextLevel}</b> (x<b>${p.nextMult.toFixed(2)}</b>)<br>` +
           `Você recomeça com progresso básico, mas fica mais forte permanentemente.`;
 
-        UI.prestigeInfo.innerHTML = msg;
         UI.btnPrestigeConfirm.disabled = !can;
         UI.btnPrestigeConfirm.textContent = can ? "✨ Confirmar Prestígio" : "🔒 Falta patrimônio";
-
         UI.prestigeOverlay.classList.add("show");
       },
 
@@ -1544,14 +1439,16 @@
           return;
         }
 
+        // auto-click
         this.autoClickTick();
 
+        // relógio mês
         const left = Math.max(0, Math.ceil((s.monthEndsAt - now)/1000));
-        UI.badgeClock.textContent = `⏱️ ${Util.pad2(Math.floor(left/60))}:${Util.pad2(left%60)}`;
+        UI.badgeClock.textContent = s.taxPending ? "🧾 Imposto..." : `⏱️ ${Util.pad2(Math.floor(left/60))}:${Util.pad2(left%60)}`;
 
-        if(now >= s.monthEndsAt){
+        // ✅ Se imposto já está pendente, NÃO fecha mês novamente
+        if(!s.taxPending && now >= s.monthEndsAt){
           this.onMonthClose();
-          this.onAnyChange(true);
           this.renderAll();
         }
       },
@@ -1559,6 +1456,7 @@
       autoClickAcc: 0,
       autoClickTick(){
         const s = this.state;
+        if(s.taxPending) return; // ✅ evita auto-click durante imposto pendente
         const cps = Rules.autoClicksPerSecond(s);
         if(cps <= 0) return;
 
@@ -1614,6 +1512,7 @@
         const worth = Economy.netWorth(s);
         const can = Prestige.canPrestige(s);
         UI.btnPrestige.disabled = s.isJailed;
+
         UI.notePrestige.innerHTML =
           `Prestígio: seu patrimônio <b>${Util.money(worth)}</b> / objetivo <b>${Util.money(target)}</b> ` +
           `${can ? `<span class="tag good">PRONTO</span>` : `<span class="tag warn">FALTANDO</span>`}<br>` +
@@ -1622,13 +1521,12 @@
 
       renderShop(){
         const s = this.state;
-
         UI.uiShop.innerHTML = SHOP_CATALOG.map(it=>{
           const lvl = it.getLevel(s);
           const can = it.canBuy(s);
           const cost = it.cost(s);
           const afford = s.cash >= cost;
-          const disabled = s.isJailed || !can || !afford;
+          const disabled = s.isJailed || s.taxPending || !can || !afford;
 
           const pills = [
             `<span class="pill warn">Nível: <b>${lvl}</b></span>`,
@@ -1662,14 +1560,14 @@
           const mods = Rules.monthMods(s);
           const m = Economy.companyMonthly(c, oc, mods);
 
-          const canBuy = !isOwned && !s.isJailed && s.cash >= c.buyCost;
-          const canSell = isOwned && !s.isJailed;
+          const canBuy = !isOwned && !s.isJailed && !s.taxPending && s.cash >= c.buyCost;
+          const canSell = isOwned && !s.isJailed && !s.taxPending;
 
           const upCost = Math.round(c.buyCost * 0.35 * oc.level);
-          const canUp = isOwned && !s.isJailed && oc.level < 10 && s.cash >= upCost;
+          const canUp = isOwned && !s.isJailed && !s.taxPending && oc.level < 10 && s.cash >= upCost;
 
-          const canHire = isOwned && !s.isJailed && oc.employees < (c.employeeSlots||0);
-          const canFire = isOwned && !s.isJailed && oc.employees > 0;
+          const canHire = isOwned && !s.isJailed && !s.taxPending && oc.employees < (c.employeeSlots||0);
+          const canFire = isOwned && !s.isJailed && !s.taxPending && oc.employees > 0;
 
           const refund = Math.round(c.buyCost * 0.65);
 
@@ -1709,7 +1607,7 @@
 
         UI.uiStaff.innerHTML = STAFF_CATALOG.map(it=>{
           const on = !!s.staffOwned[it.id];
-          const disabled = s.isJailed;
+          const disabled = s.isJailed || s.taxPending;
           return `
             <div class="itemCard">
               <div class="left">
@@ -1744,10 +1642,8 @@
         UI.uiMissions.innerHTML = MISSION_CATALOG.map(m=>{
           const prog = m.progress(s);
           const done = prog >= m.goal;
-
           const claimedMap = (m.type==="weekly") ? s.mission.weeklyClaimed : s.mission.monthlyClaimed;
           const claimed = !!claimedMap[m.id];
-
           const rewardTxt = m.reward?.cash ? `+${Util.money(m.reward.cash)}` : "—";
 
           return `
